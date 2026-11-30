@@ -20,8 +20,9 @@ export default function Statement() {
     return must(await query) as any[];
   }, [id, from, to]);
   const rows = q.data ?? [];
-  let balance = rows.reduce((s, r) => s + Number(r.amount_cents), 0);
-  const withBalance = rows.map((r) => { const b = balance; balance -= Number(r.amount_cents); return { ...r, balance: b }; });
+  // Saldo acumulado (do mais recente para o mais antigo), sem variáveis mutáveis
+  const total = rows.reduce((s, r) => s + Number(r.amount_cents), 0);
+  const withBalance = rows.map((r, i) => ({ ...r, balance: total - rows.slice(0, i).reduce((s, x) => s + Number(x.amount_cents), 0) }));
   return (
     <>
       <PageHeader title="Extrato financeiro" description="Todos os lançamentos da sua loja. Lançamentos não são apagados: correções aparecem como ajustes." actions={

@@ -29,7 +29,7 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
     const { data: sub } = supabase().auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") refresh(); });
     return () => sub.subscription.unsubscribe();
   }, [refresh]);
-  const signOut = React.useCallback(async () => { await supabase().auth.signOut(); window.location.href = "/entrar"; }, []);
+  const signOut = React.useCallback(async () => { await supabase().auth.signOut(); window.location.assign("/entrar"); }, []);
   return <AccessCtx.Provider value={{ ...state, refresh, signOut }}>{children}</AccessCtx.Provider>;
 }
 export const useAccess = () => React.useContext(AccessCtx);

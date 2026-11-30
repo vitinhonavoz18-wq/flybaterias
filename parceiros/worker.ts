@@ -8,7 +8,7 @@ import handler from "./.open-next/worker.js";
 
 interface Env { CRON_SECRET?: string; NEXT_PUBLIC_APP_URL?: string }
 
-export default {
+const worker = {
   fetch: handler.fetch,
   async scheduled(_event: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
     if (!env.CRON_SECRET || !env.NEXT_PUBLIC_APP_URL) return;
@@ -20,3 +20,4 @@ export default {
     );
   },
 };
+export default worker;
