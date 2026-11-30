@@ -1,0 +1,18 @@
+{
+  // FlyBaterias Parceiros — Worker independente do site comercial.
+  // Publicação: npm run cf:deploy (requer CLOUDFLARE_API_TOKEN e as variáveis do .env.example)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flybaterias-parceiros",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "account_id": "ba1021373e6d860efc75b69190286dd0",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Domínio sugerido (ativar quando aprovado): parceiros.flybaterias.conectfly.com.br
+  // "routes": [{ "pattern": "parceiros.conectfly.com.br", "custom_domain": true }],
+  // Processador do motor a cada minuto (complementa o pg_cron do Supabase)
+  "triggers": { "crons": ["* * * * *"] }
+}

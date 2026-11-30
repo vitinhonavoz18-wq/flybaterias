@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* Modo escuro controlado por classe (.dark no <html>), com preferência salva */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("/fonts/archivo-latin-wdth.woff2") format("woff2-variations"), url("/fonts/archivo-latin-wdth.woff2") format("woff2");
+}
+
+/* ============================================================
+   DESIGN SYSTEM — FLYBATERIAS PARCEIROS
+   Tokens semânticos: o modo claro/escuro troca só as variáveis.
+   ============================================================ */
+@theme {
+  --font-sans: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-abyss: #06142f;
+  --color-abyss-2: #0a1d42;
+  --color-abyss-3: #0e2756;
+  --color-royal: #0047bb;
+  --color-royal-2: #1f63e0;
+  --color-sky: #5b9bff;
+  --color-volt: #ffd000;
+  --color-volt-2: #ffe25a;
+  --color-volt-ink: #3d3000;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info-soft: var(--info-soft);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-card: 0 1px 2px rgb(6 20 47 / 0.06), 0 4px 16px -6px rgb(6 20 47 / 0.08);
+  --shadow-pop: 0 24px 60px -12px rgb(6 20 47 / 0.35);
+
+  --animate-in: fade-up 0.35s var(--ease-out-expo) both;
+  --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
+}
+
+:root {
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+  --line: #e2e8f2;
+  --fg: #0b1630;
+  --muted: #5b6b86;
+  --primary: #0047bb;
+  --primary-fg: #ffffff;
+  --success: #0f9f5a;
+  --success-soft: #e3f7ec;
+  --danger: #d92d3a;
+  --danger-soft: #fdecee;
+  --warning: #b77900;
+  --warning-soft: #fff5d6;
+  --info-soft: #e7efff;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #050f24;
+  --surface: #0a1a3a;
+  --surface-2: #0d2149;
+  --line: #1a2f5a;
+  --fg: #eef3fc;
+  --muted: #9aabc8;
+  --primary: #3b7bff;
+  --primary-fg: #ffffff;
+  --success: #34d27f;
+  --success-soft: #0d3326;
+  --danger: #ff5c6a;
+  --danger-soft: #3a1220;
+  --warning: #ffd000;
+  --warning-soft: #3a3009;
+  --info-soft: #11285a;
+  color-scheme: dark;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(255 208 0 / 0.55); }
+  100% { box-shadow: 0 0 0 18px rgb(255 208 0 / 0); }
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--color-volt); color: #101114; }
+:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; border-radius: 6px; }
+
+@layer components {
+  .display { font-stretch: 112%; font-weight: 800; letter-spacing: -0.03em; line-height: 1; text-wrap: balance; }
+  .eyebrow { font-stretch: 118%; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow-card); }
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 37%, var(--surface-2) 63%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease infinite;
+    border-radius: 0.5rem;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .scrollbar-thin { scrollbar-width: thin; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+  .no-print { display: none !important; }
+}

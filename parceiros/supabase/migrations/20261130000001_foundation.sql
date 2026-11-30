@@ -156,10 +156,11 @@ create trigger profiles_touch before update on public.profiles for each row exec
 create or replace function app.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, email, full_name, phone)
+  insert into public.profiles (id, email, full_name, phone, cpf)
   values (new.id, new.email,
           left(coalesce(new.raw_user_meta_data->>'full_name', ''), 160),
-          left(coalesce(new.raw_user_meta_data->>'phone', ''), 32))
+          left(coalesce(new.raw_user_meta_data->>'phone', ''), 32),
+          nullif(left(regexp_replace(coalesce(new.raw_user_meta_data->>'cpf', ''), '\D', '', 'g'), 11), ''))
   on conflict (id) do nothing;
   return new;
 end $$;

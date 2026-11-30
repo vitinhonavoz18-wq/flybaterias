@@ -83,7 +83,7 @@ begin
     when 'vehicles.list' then 'catalog:read' when 'batteries.list' then 'catalog:read'
     when 'availability.check' then 'availability:check' when 'leads.create' then 'leads:write'
     when 'quotes.create' then 'quotes:write' when 'orders.create' then 'orders:write' when 'orders.get' then 'orders:read'
-    when 'payments.webhook' then 'payments:write' end;
+    when 'payments.webhook' then 'payments:write' when 'system.tick' then 'system:tick' end;
   if v_scope is null then raise exception 'unknown_action' using errcode = '22023'; end if;
   c := app.api_auth(p_key, v_scope);
 
@@ -158,6 +158,9 @@ begin
     v_res := jsonb_build_object('order_id', o.id, 'number', o.number,
       'status', case when o.status in ('aguardando_distribuicao','aguardando_aceite','intervencao_manual') then 'em_processamento' else o.status::text end,
       'eta_at', o.eta_at, 'updated_at', o.updated_at);
+
+  elsif p_action = 'system.tick' then
+    v_res := app.tick();
 
   elsif p_action = 'payments.webhook' then
     v_id := app.record_payment((p_payload->>'order_id')::uuid, (p_payload->>'amount_cents')::int, coalesce(p_payload->>'method','pix'),
