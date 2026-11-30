@@ -425,9 +425,9 @@ create or replace function app.allowed_transition(p_from public.order_status, p_
 language sql immutable as $$
   select case p_from
     when 'aceito' then p_to in ('em_preparacao')
-    when 'em_preparacao' then p_to in ('em_deslocamento') or (p_mode = 'retirada' and p_to = 'finalizado')
+    when 'em_preparacao' then case when p_mode = 'retirada' then p_to = 'finalizado' else p_to = 'em_deslocamento' end
     when 'em_deslocamento' then p_to in ('no_local')
-    when 'no_local' then p_to in ('em_instalacao') or (p_mode = 'entrega' and p_to = 'finalizado')
+    when 'no_local' then case when p_mode = 'entrega' then p_to = 'finalizado' else p_to = 'em_instalacao' end
     when 'em_instalacao' then p_to in ('finalizado')
     else false end
 $$;

@@ -123,3 +123,7 @@ Lighthouse 12, página inicial:
 O LCP *observado* (sem simulação) acontece na primeira pintura (~0,2 s). A métrica simulada penaliza os scripts do React carregados no início. Valide após a publicação no [PageSpeed Insights](https://pagespeed.web.dev/) (dados reais de usuários aparecem após algumas semanas de tráfego).
 
 Desenvolvido pela Conectfly.
+
+## FlyBaterias Parceiros (plataforma de lojas parceiras)
+
+A pasta [`parceiros/`](parceiros/README.md) contém a plataforma independente para lojas parceiras (painel do lojista, motor de distribuição de pedidos, Super Admin e API). Ela não altera nem é publicada junto com este site.

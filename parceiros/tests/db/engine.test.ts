@@ -28,7 +28,7 @@ describe("Cadastro e aprovação de lojas", () => {
   it("1/2. lojista cadastra, envia para análise e só fica online após aprovação", async () => {
     const owner = await createUser("Novo Lojista");
     const storeId = (await one(owner, `select public.create_store($1::jsonb) id`, [JSON.stringify({ trade_name: "Baterias Nova", legal_name: "Nova LTDA",
-      cnpj: "11.222.333/0001-81", phone: "71900000000", cep: "40010-000", street: "Av. Sete", number: "10", neighborhood: "Centro", city: "Salvador", state: "BA" })])).id;
+      cnpj: String(Date.now()).padStart(14, "7").slice(-14), phone: "71900000000", cep: "40010-000", street: "Av. Sete", number: "10", neighborhood: "Centro", city: "Salvador", state: "BA" })])).id;
     const s0 = await one(owner, `select status from public.stores where id = $1`, [storeId]);
     expect(s0.status).toBe("onboarding");
 
@@ -394,11 +394,14 @@ describe("Execução, financeiro e repasses", () => {
     await makeStore({ name: "Pagamento", payout: 28000, stock: 3, battery });
     const o = await createOrder(battery);
     const key = (await one(superAdmin, `select public.create_api_client('Gateway teste', array['payments:write']) r`)).r.api_key;
-    const payload = JSON.stringify({ order_id: o.order_id, amount_cents: 36000, external_id: "pay_abc", provider: "gw" });
+    const payload = JSON.stringify({ order_id: o.order_id, amount_cents: 36000, external_id: `pay_${Date.now()}`, provider: "gw" });
+    const other = await createOrder(battery);
+    const reuse = JSON.stringify({ order_id: other.order_id, amount_cents: 36000, external_id: JSON.parse(payload).external_id, provider: "gw" });
     const p1 = await anon(`select public.api_v1($1, 'payments.webhook', $2::jsonb) r`, [key, payload]);
     const p2 = await anon(`select public.api_v1($1, 'payments.webhook', $2::jsonb) r`, [key, payload]);
     expect(p1[0].r.payment_id).toBe(p2[0].r.payment_id);
     expect((await sys(`select count(*)::int n from public.payments where order_id = $1`, [o.order_id]))[0].n).toBe(1);
+    await expectError(anon(`select public.api_v1($1, 'payments.webhook', $2::jsonb)`, [key, reuse]), /outro pedido/);
   });
 });
 

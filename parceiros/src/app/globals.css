@@ -128,6 +128,13 @@ body {
   .scrollbar-thin { scrollbar-width: thin; }
 }
 
+/* Revelação ao rolar (CSS puro). Sem suporte = conteúdo visível normalmente. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: fade-up linear both; animation-timeline: view(); animation-range: entry calc(5% + var(--reveal-delay, 0%)) entry 60%; }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

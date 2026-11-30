@@ -147,7 +147,12 @@ begin
   if not found then raise exception 'Pedido não encontrado'; end if;
   if p_external_id is not null then
     select id into v_id from public.payments where provider = p_provider and external_id = p_external_id;
-    if v_id is not null then return v_id; end if; -- evento repetido não duplica
+    if v_id is not null then
+      if (select order_id from public.payments where id = v_id) <> p_order then
+        raise exception 'Este ID de pagamento já foi registrado em outro pedido.';
+      end if;
+      return v_id; -- evento repetido não duplica
+    end if;
   end if;
   insert into public.payments (order_id, amount_cents, method, provider, external_id, proof_path, notes, confirmed_at, created_by)
     values (p_order, p_amount, p_method, p_provider, p_external_id, p_proof, p_notes, app.now(), auth.uid()) returning id into v_id;

@@ -24,7 +24,6 @@
     "@supabase/supabase-js": "^2.86.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.80.0",
-    "motion": "^12.23.24",
     "next": "16.4.6",
     "radix-ui": "^1.4.3",
     "react": "^19.3.1",
