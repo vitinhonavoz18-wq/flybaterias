@@ -14,7 +14,7 @@
     "test:unit": "vitest run tests/unit",
     "test:e2e": "node tests/e2e/run.mjs",
     "db:reset:local": "bash tests/db/reset.sh --seed",
-    "cf:build": "opennextjs-cloudflare build && node scripts/kv-assets.mjs",
+    "cf:build": "opennextjs-cloudflare build && node scripts/copy-page-cache.mjs && node scripts/kv-assets.mjs",
     "cf:preview": "npm run cf:build && wrangler dev",
     "cf:deploy": "npm run cf:build && wrangler deploy",
     "test:live": "node tests/e2e/live.mjs"

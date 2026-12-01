@@ -19,7 +19,10 @@ const manifest = assets as Record<string, Entry>;
 async function serveStatic(request: Request, env: Env, ctx: Ctx | null): Promise<Response | null> {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
-  const entry = manifest[decodeURIComponent(url.pathname)];
+  const path = decodeURIComponent(url.pathname);
+  // Cache interno de páginas: acessível só pelo próprio Worker (ctx null = chamada interna via env.ASSETS)
+  if (ctx && path.startsWith("/cdn-cgi/")) return null;
+  const entry = manifest[path];
   if (!entry) return null;
   const [key, type, immutable, hash] = entry;
   const etag = `"${hash}"`;
@@ -39,6 +42,7 @@ async function serveStatic(request: Request, env: Env, ctx: Ctx | null): Promise
       },
     });
     if (ctx) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+    else await cache.put(cacheKey, res.clone()).catch(() => {});
   }
   return request.method === "HEAD" ? new Response(null, { status: res.status, headers: res.headers }) : res;
 }

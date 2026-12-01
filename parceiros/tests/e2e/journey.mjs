@@ -11,14 +11,21 @@ const { createClient } = require("@supabase/supabase-js");
 
 const BASE = process.env.E2E_BASE, PW = process.env.DEMO_PASSWORD, SHOTS = process.env.E2E_SHOTS;
 const SB = [process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY];
-const OWNER = "nova.loja@demo.flybaterias.test", EMPLOYEE = "funcionario.nova@demo.flybaterias.test", ADMIN = "super@demo.flybaterias.test";
+const OWNER = process.env.JOURNEY_OWNER ?? "nova.loja@demo.flybaterias.test", EMPLOYEE = process.env.JOURNEY_EMPLOYEE ?? "funcionario.nova@demo.flybaterias.test", ADMIN = "super@demo.flybaterias.test";
 const results = []; const metrics = {};
 let stop = false;
+// Retomada (diagnóstico): JOURNEY_FROM="25d" JOURNEY_ORDER=<número> continua a partir de uma etapa com um pedido existente.
+let resumeFrom = process.env.JOURNEY_FROM;
 const step = async (name, fn) => {
+  if (resumeFrom && !name.startsWith(resumeFrom)) { results.push(["↷", name, "retomada: etapa anterior já validada"]); return; }
+  if (resumeFrom) { resumeFrom = null; await resume(); }
   if (stop) { results.push(["⏭", name, "bloqueado por etapa anterior"]); return; }
   const t = Date.now();
   try { await fn(); results.push(["✔", name, `${Date.now() - t} ms`]); }
-  catch (e) { results.push(["✘", name, e.message.split("\n")[0]]); stop = true; }
+  catch (e) {
+    results.push(["✘", name, e.message.split("\n")[0]]); stop = true;
+    if (SHOTS) for (const [n, p] of [["owner", owner], ["emp", emp], ["admin", admin]]) await p.screenshot({ path: `${SHOTS}/falha-${n}.png` }).catch(() => {});
+  }
 };
 const assert = (c, m) => { if (!c) throw new Error(m); };
 const shot = (p, n) => SHOTS ? p.screenshot({ path: `${SHOTS}/j-${n}.png` }) : null;
@@ -35,14 +42,23 @@ async function login(page, email) {
 }
 
 const browser = await chromium.launch();
-const ctxOwner = await browser.newContext({ viewport: { width: 1366, height: 900 }, geolocation: { latitude: -13.0108, longitude: -38.4893 }, permissions: ["geolocation"] });
+const ctxOwner = await browser.newContext({ viewport: { width: 1920, height: 1080 }, geolocation: { latitude: -13.0108, longitude: -38.4893 }, permissions: ["geolocation"] });
 const ctxEmp = await browser.newContext({ viewport: { width: 1366, height: 900 } });
 const ctxAdmin = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const owner = await ctxOwner.newPage(), emp = await ctxEmp.newPage(), admin = await ctxAdmin.newPage();
 const pageErrors = [];
 for (const p of [owner, emp, admin]) p.on("pageerror", (e) => pageErrors.push(e.message));
-const STORE = `[DEMO] Loja Nova Rio Vermelho ${Date.now() % 10000}`;
+let STORE = `[DEMO] Loja Nova Rio Vermelho ${Date.now() % 10000}`;
 let storeId, orderId, orderNumber;
+async function resume() {
+  orderNumber = Number(process.env.JOURNEY_ORDER);
+  const sb = await api(ADMIN);
+  const { data } = await sb.from("orders").select("id, store_id, stores(trade_name)").eq("number", orderNumber).single();
+  orderId = data.id; storeId = data.store_id; STORE = data.stores.trade_name;
+  await login(owner, OWNER); await owner.goto(BASE + "/painel/pedidos");
+  await login(emp, EMPLOYEE); await emp.goto(BASE + "/painel/pedidos");
+  await login(admin, ADMIN); await admin.goto(BASE + `/admin/pedidos?id=${orderId}`);
+}
 
 try {
   await step("1-2. Landing → Quero ser parceiro → formulário do responsável", async () => {
@@ -75,12 +91,11 @@ try {
   });
   await step("7-8. Horários (24h) e dados operacionais", async () => {
     await owner.getByLabel("Atendimento 24 horas").click();
-    await owner.getByLabel("Pedidos simultâneos").fill("4").catch(() => {});
     await owner.getByRole("button", { name: "Salvar e continuar" }).click();
     await owner.getByRole("heading", { name: "Área de atendimento" }).waitFor({ timeout: 20000 });
   });
   await step("6. Área de atendimento por bairros", async () => {
-    await owner.locator('input[placeholder^="Ex.: Pituba"]').fill("Rio Vermelho, Ondina, Pituba");
+    await owner.locator("label", { hasText: /^Bairros$/ }).locator("..").locator("input").fill("Rio Vermelho, Ondina, Pituba");
     await owner.getByRole("button", { name: /Adicionar área/ }).click();
     await owner.getByText("Rio Vermelho — Salvador").waitFor();
     await owner.getByRole("button", { name: /Continuar/ }).click();
@@ -115,9 +130,8 @@ try {
     await login(admin, ADMIN);
     await admin.goto(BASE + "/admin/lojas/aguardando");
     await admin.getByRole("link", { name: STORE }).click();
-    await admin.getByText("Cartão CNPJ", { exact: false }).first().waitFor().catch(() => {});
     storeId = admin.url().split("/").pop();
-    await admin.getByRole("button", { name: "Aprovar" }).click();
+    await admin.getByRole("button", { name: "Aprovar", exact: true }).first().click();
     await admin.getByRole("button", { name: "Confirmar" }).click();
     await admin.getByText("Status atualizado").waitFor({ timeout: 15000 });
     await shot(admin, "02-admin-aprovou");
@@ -135,9 +149,9 @@ try {
     await owner.getByPlaceholder("R$ 0,00").fill("250,00");
     await owner.getByRole("dialog").locator('input[inputmode="numeric"]').fill("6");
     await owner.getByRole("dialog").getByRole("button", { name: "Adicionar ao catálogo" }).click();
-    await owner.getByText("Bateria adicionada ao seu catálogo").waitFor();
-    await owner.goto(BASE + "/painel/catalogo/estoque");
-    await owner.getByText("DEMO-MOU-60").waitFor();
+    await card.getByText("Já está no seu catálogo").waitFor({ timeout: 20000 });
+    await owner.goto(BASE + "/painel/catalogo");
+    await owner.locator("tr", { hasText: "DEMO-MOU-60" }).first().waitFor({ timeout: 20000 });
   });
   await step("Equipe: proprietária convida funcionário e ele aceita o convite", async () => {
     await owner.goto(BASE + "/painel/equipe");
@@ -174,6 +188,8 @@ try {
     await admin.getByRole("button", { name: /Linha DEMO 60Ah/ }).filter({ hasText: "DEMO-MOU-60" }).first().click();
     await admin.getByRole("button", { name: /Consultar fornecedores/ }).click();
     await admin.getByText("Fornecedores analisados").waitFor({ timeout: 20000 });
+    const sale = admin.locator("label", { hasText: "Preço de venda ao consumidor" }).locator("..").locator("input");
+    await sale.fill("360,00"); await sale.blur(); await admin.waitForTimeout(1500);
     const row = admin.locator("tr", { hasText: STORE });
     await row.getByText("Elegível").waitFor();
     await shot(admin, "03-central-comercial");
@@ -213,7 +229,11 @@ try {
     await emp.locator("section", { hasText: "Em deslocamento" }).getByText(`#${orderNumber}`).waitFor({ timeout: 30000 });
   });
   await step("25c. Transição inválida bloqueada (arrastar para Finalizados)", async () => {
-    await owner.locator("article", { hasText: `#${orderNumber}` }).dragTo(owner.locator("section", { hasText: "Finalizados" }));
+    const dt = await owner.evaluateHandle(() => new DataTransfer());
+    await owner.locator("article", { hasText: `#${orderNumber}` }).dispatchEvent("dragstart", { dataTransfer: dt });
+    const target = owner.locator('section[aria-label="Finalizados"]');
+    await target.dispatchEvent("dragover", { dataTransfer: dt });
+    await target.dispatchEvent("drop", { dataTransfer: dt });
     await owner.getByText("Etapa não permitida").waitFor({ timeout: 10000 });
   });
   await step("25d. No local → Em instalação", async () => {
@@ -221,7 +241,7 @@ try {
     await owner.locator("section", { hasText: "No local" }).getByText(`#${orderNumber}`).waitFor({ timeout: 30000 });
     await owner.locator("article", { hasText: `#${orderNumber}` }).getByRole("button", { name: "Iniciar instalação" }).click();
     await admin.goto(BASE + `/admin/pedidos?id=${orderId}`);
-    await admin.getByText("Em instalação").first().waitFor({ timeout: 30000 });
+    await admin.getByRole("dialog").getByText("Em instalação").first().waitFor({ timeout: 30000 });
   });
   await step("26. Finalização com código de entrega (código errado é recusado)", async () => {
     const sb = await api(ADMIN);
@@ -236,7 +256,7 @@ try {
     await sheet.getByPlaceholder("0000").fill(data.delivery_code);
     await sheet.getByRole("button", { name: "Confirmar finalização" }).click();
     await owner.getByText("Finalizado").first().waitFor({ timeout: 15000 });
-    await admin.getByText("Finalizado").first().waitFor({ timeout: 30000 });
+    await admin.getByRole("dialog").getByText("Finalizado").first().waitFor({ timeout: 30000 });
     await shot(admin, "05-admin-finalizado");
   });
   await step("27. Registro financeiro: lojista vê R$ 250 em análise; financeiro valida, programa e paga", async () => {
@@ -266,12 +286,17 @@ try {
     await shot(owner, "06-extrato");
   });
   await step("Isolamento: outra loja não vê o pedido, o catálogo nem os repasses da loja nova", async () => {
+    // Bloqueado = lista vazia (RLS) ou recusa explícita de permissão (42501). Qualquer outro erro reprova.
+    const hidden = (r, what) => {
+      if (r.error) { assert(r.error.code === "42501" || /permission denied/i.test(r.error.message), `${what}: erro inesperado ${r.error.message}`); return; }
+      assert(!r.data.length, `${what} visível`);
+    };
     const other = await api("lojista1@demo.flybaterias.test");
-    const o = await other.from("orders").select("id").eq("id", orderId); assert(!o.data.length, "pedido visível");
-    const sp = await other.from("store_products").select("id").eq("store_id", storeId); assert(!sp.data.length, "catálogo visível");
-    const p = await other.from("payouts").select("id").eq("store_id", storeId); assert(!p.data.length, "repasses visíveis");
-    const b = await other.from("store_bank_accounts").select("store_id").eq("store_id", storeId); assert(!b.data.length, "banco visível");
-    const fin = await (await api(OWNER)).from("order_financials").select("*").eq("order_id", orderId); assert(!fin.data.length, "margem visível ao lojista");
+    hidden(await other.from("orders").select("id").eq("id", orderId), "pedido");
+    hidden(await other.from("store_products").select("id").eq("store_id", storeId), "catálogo");
+    hidden(await other.from("payouts").select("id").eq("store_id", storeId), "repasses");
+    hidden(await other.from("store_bank_accounts").select("store_id").eq("store_id", storeId), "dados bancários");
+    hidden(await (await api(OWNER)).from("order_financials").select("*").eq("order_id", orderId), "margem para o lojista");
   });
   await step("Celular: Kanban e painel sem rolagem lateral", async () => {
     const m = await browser.newContext({ ...devices["Pixel 7"] }); const p = await m.newPage();
