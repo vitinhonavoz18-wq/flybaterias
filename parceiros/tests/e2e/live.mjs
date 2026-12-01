@@ -88,9 +88,9 @@ try {
     await page.getByRole("heading", { name: "Ranking de competitividade" }).waitFor();
     await page.locator('[data-testid="rank-card"]').first().waitFor({ timeout: 20000 });
     await page.getByText("Sua loja").first().waitFor();
-    await page.locator('[data-testid="rank-card"]').first().getByRole("button", { name: "Editar preço" }).click();
+    await page.locator('[data-testid="rank-card"]', { has: page.getByText("Sua loja") }).first().getByRole("button", { name: "Editar preço" }).click();
     await page.getByRole("button", { name: "Simular posição" }).click();
-    await page.getByText(/Com R\$ .*: \d+º de \d+/).waitFor({ timeout: 15000 });
+    await page.getByText(/Com R\$\s.*: \d+º de \d+/).waitFor({ timeout: 15000 });
     await page.getByRole("button", { name: "Cancelar" }).click();
     await page.waitForTimeout(500);
     page.off("response", onResp);

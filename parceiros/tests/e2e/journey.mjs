@@ -207,6 +207,9 @@ try {
   await step("23-24. Contagem regressiva visível e aceite pela proprietária", async () => {
     await owner.getByText("Tempo para aceitar").waitFor();
     await owner.getByText(/R\$\s*250,00/).first().waitFor();
+    const vals = await owner.getByTestId("offer-values").innerText();
+    assert(/Valor da venda[\s\S]*360,00/.test(vals) && /Comissão FlyBaterias[\s\S]*110,00/.test(vals) && /Você recebe[\s\S]*250,00/.test(vals), `valores do popup: ${vals.replace(/\s+/g, " ")}`);
+    assert(!(await owner.getByTestId("offer-popup").getByText("[DEMO] Cliente Jornada").count()), "nome do cliente exposto antes do aceite");
     const t0 = Date.now();
     await owner.getByRole("button", { name: "ACEITAR PEDIDO" }).click();
     await owner.getByText(`Pedido #${orderNumber} aceito!`).waitFor({ timeout: 15000 });

@@ -55,7 +55,9 @@ describe("Ranking anonimizado por produto", () => {
     await makeStore({ name: "Outra cidade", payout: 20000, stock: 3, battery, area: { kind: "city", city: "Feira de Santana" } });
     const { item } = await rankOf(A.owner, A.id, A.productId!);
     expect(item.ranking).toMatchObject({ rank: 1, total: 1, tier: "unico" });
-    expect(noStock.id).toBeTruthy();
+    // a própria loja sem estoque sai do ranking (não recebe ofertas desse produto)
+    const own = await rankOf(noStock.owner, noStock.id, noStock.productId!);
+    expect(own.item.ranking).toEqual({ eligible: false, reason: "sem_estoque" });
   });
 
   it("alteração de preço reclassifica na hora; simulação não altera nada e é limitada", async () => {
