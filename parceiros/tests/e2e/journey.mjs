@@ -171,7 +171,7 @@ try {
     await owner.getByRole("button", { name: /Offline/ }).first().click();
     await owner.getByText("Loja online!").waitFor();
     await emp.goto(BASE + "/painel/pedidos");
-    await emp.getByRole("heading", { name: "Pedidos", exact: true }).waitFor();
+    await emp.getByRole("heading", { name: "Pedidos em tempo real", exact: true }).waitFor();
   });
   await step("Pedido criado na Central Comercial (venda confirmada) → oferta chega em tempo real", async () => {
     await admin.goto(BASE + "/admin/comercial");
@@ -210,7 +210,7 @@ try {
     const t0 = Date.now();
     await owner.getByRole("button", { name: "ACEITAR PEDIDO" }).click();
     await owner.getByText(`Pedido #${orderNumber} aceito!`).waitFor({ timeout: 15000 });
-    await emp.locator("section", { hasText: "Aceitos" }).getByText(`#${orderNumber}`).waitFor({ timeout: 30000 });
+    await emp.locator('section[data-column="preparando"] article', { hasText: `#${orderNumber}` }).getByText("Aceito", { exact: true }).waitFor({ timeout: 30000 });
     metrics.aceite_no_kanban_funcionario_ms = Date.now() - t0;
     await owner.getByText(/Próxima oportunidade|min/).first().waitFor().catch(() => {});
     const sb = await api(ADMIN);
@@ -220,25 +220,31 @@ try {
   await step("25a. Funcionário inicia preparação (botão) e proprietária vê em tempo real", async () => {
     const t0 = Date.now();
     await emp.locator("article", { hasText: `#${orderNumber}` }).getByRole("button", { name: "Iniciar preparação" }).click();
-    await owner.locator("section", { hasText: "Em preparação" }).getByText(`#${orderNumber}`).waitFor({ timeout: 30000 });
+    await owner.locator('section[data-column="preparando"] article', { hasText: `#${orderNumber}` }).getByText("Em preparação", { exact: true }).waitFor({ timeout: 30000 });
     metrics.etapa_propagacao_ms = Date.now() - t0;
   });
-  await step("25b. Arrastar e soltar: Em preparação → Em deslocamento", async () => {
-    const card = owner.locator("article", { hasText: `#${orderNumber}` });
-    await card.dragTo(owner.locator("section", { hasText: "Em deslocamento" }));
-    await emp.locator("section", { hasText: "Em deslocamento" }).getByText(`#${orderNumber}`).waitFor({ timeout: 30000 });
-  });
-  await step("25c. Transição inválida bloqueada (arrastar para Finalizados)", async () => {
+  const dragTo = async (column) => {
     const dt = await owner.evaluateHandle(() => new DataTransfer());
     await owner.locator("article", { hasText: `#${orderNumber}` }).dispatchEvent("dragstart", { dataTransfer: dt });
-    const target = owner.locator('section[aria-label="Finalizados"]');
+    const target = owner.locator(`section[data-column="${column}"]`);
+    await target.dispatchEvent("dragover", { dataTransfer: dt });
+    await target.dispatchEvent("drop", { dataTransfer: dt });
+  };
+  await step("25b. Arrastar e soltar: Preparando → Saiu para instalação", async () => {
+    await dragTo("instalacao");
+    await emp.locator('section[data-column="instalacao"] article', { hasText: `#${orderNumber}` }).getByText("A caminho", { exact: true }).waitFor({ timeout: 30000 });
+  });
+  await step("25c. Transição inválida bloqueada (voltar para Preparando)", async () => {
+    const dt = await owner.evaluateHandle(() => new DataTransfer());
+    await owner.locator("article", { hasText: `#${orderNumber}` }).dispatchEvent("dragstart", { dataTransfer: dt });
+    const target = owner.locator('section[data-column="preparando"]');
     await target.dispatchEvent("dragover", { dataTransfer: dt });
     await target.dispatchEvent("drop", { dataTransfer: dt });
     await owner.getByText("Etapa não permitida").waitFor({ timeout: 10000 });
   });
   await step("25d. No local → Em instalação", async () => {
     await owner.locator("article", { hasText: `#${orderNumber}` }).getByRole("button", { name: "Cheguei no local" }).click();
-    await owner.locator("section", { hasText: "No local" }).getByText(`#${orderNumber}`).waitFor({ timeout: 30000 });
+    await owner.locator('section[data-column="instalacao"] article', { hasText: `#${orderNumber}` }).getByText("No local", { exact: true }).waitFor({ timeout: 30000 });
     await owner.locator("article", { hasText: `#${orderNumber}` }).getByRole("button", { name: "Iniciar instalação" }).click();
     await admin.goto(BASE + `/admin/pedidos?id=${orderId}`);
     await admin.getByRole("dialog").getByText("Em instalação").first().waitFor({ timeout: 30000 });
@@ -300,7 +306,7 @@ try {
   });
   await step("Celular: Kanban e painel sem rolagem lateral", async () => {
     const m = await browser.newContext({ ...devices["Pixel 7"] }); const p = await m.newPage();
-    await login(p, OWNER); await p.goto(BASE + "/painel/pedidos"); await p.getByRole("heading", { name: "Pedidos", exact: true }).waitFor();
+    await login(p, OWNER); await p.goto(BASE + "/painel/pedidos"); await p.getByRole("heading", { name: "Pedidos em tempo real", exact: true }).waitFor();
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert(over <= 1, `transborda ${over}px`); await shot(p, "07-kanban-celular"); await m.close();
   });

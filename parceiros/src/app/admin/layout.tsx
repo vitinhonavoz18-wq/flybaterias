@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import {
   LayoutDashboard, Radio, Headset, KanbanSquare, Cpu, AlertOctagon, Map, Store, Hourglass, BadgeCheck, Ban, Activity,
   Battery, Tag, Layers, Car, Percent, Wallet, HandCoins, ArrowUpDown, Scale, Receipt, TrendingUp, FileBarChart,
-  Users, Megaphone, Target, Coins, Settings, Timer, UserCog, Plug, ScrollText, FlaskConical,
+  Users, Megaphone, Target, Coins, Settings, Timer, UserCog, Plug, ScrollText, FlaskConical, Trophy,
 } from "lucide-react";
 import { AppShell, type NavGroup } from "@/components/shell/app-shell";
 import { useAccess, can } from "@/hooks/use-access";
@@ -27,6 +27,7 @@ function nav(role: string | null): NavGroup[] {
     { href: "/admin/lojas/ativas", label: "Lojas ativas", icon: BadgeCheck },
     { href: "/admin/lojas/suspensas", label: "Lojas suspensas", icon: Ban },
     { href: "/admin/desempenho", label: "Desempenho dos parceiros", icon: Activity },
+    { href: "/admin/ranking", label: "Ranking de competitividade", icon: Trophy },
   ] });
   if (ops) g.push({ title: "Catálogo", items: [
     { href: "/admin/catalogo/produtos", label: "Produtos", icon: Battery },

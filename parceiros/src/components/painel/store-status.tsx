@@ -68,12 +68,18 @@ export function OnlineToggle() {
     toast.success(panel!.is_online ? "Loja offline" : "Loja online!", panel!.is_online ? "Você não receberá novos pedidos." : "Você já pode receber pedidos.");
     reload();
   }
+  // Pausado = ligada, mas sem receber ofertas agora (intervalo, fora do horário ou capacidade cheia)
+  const paused = panel.is_online && !panel.available_for_orders;
+  const pauseReason = !paused ? undefined
+    : panel.cooldown_until && new Date(panel.cooldown_until) > new Date() ? "Intervalo de rodízio após o último aceite"
+    : !panel.is_open_now ? "Fora do horário de funcionamento" : panel.active_orders >= panel.max_concurrent_orders ? "Capacidade de pedidos simultâneos atingida" : "Temporariamente sem receber ofertas";
   return (
-    <button onClick={toggle} disabled={disabled || busy} title={disabled ? "Disponível após a aprovação da loja" : undefined}
+    <button onClick={toggle} disabled={disabled || busy} title={disabled ? "Disponível após a aprovação da loja" : pauseReason ? `Pausado: ${pauseReason}. Clique para ficar offline.` : undefined}
+      aria-label={panel.is_online ? (paused ? "Pausado" : "Online") : "Offline"}
       className={cn("flex h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition disabled:opacity-50",
-        panel.is_online ? "border-success/30 bg-success-soft text-success" : "border-line bg-surface-2 text-muted")}>
+        paused ? "border-warning/40 bg-warning-soft text-warning" : panel.is_online ? "border-success/30 bg-success-soft text-success" : "border-line bg-surface-2 text-muted")}>
       <Power className="size-4" />
-      <span className="hidden sm:inline">{panel.is_online ? "Online" : "Offline"}</span>
+      <span className="hidden sm:inline">{panel.is_online ? (paused ? "Pausado" : "Online") : "Offline"}</span>
       <span className={cn("relative h-5 w-9 rounded-full transition", panel.is_online ? "bg-success" : "bg-line")}>
         <span className={cn("absolute top-0.5 size-4 rounded-full bg-white shadow transition-all", panel.is_online ? "left-[18px]" : "left-0.5")} />
       </span>

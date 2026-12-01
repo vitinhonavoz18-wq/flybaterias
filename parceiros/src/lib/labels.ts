@@ -34,7 +34,7 @@ export function nextSteps(status: OrderStatus, mode: string): OrderStatus[] {
   }
 }
 export const STEP_ACTION: Partial<Record<OrderStatus, string>> = {
-  em_preparacao: "Iniciar preparação", em_deslocamento: "Saiu para entrega", no_local: "Cheguei no local",
+  em_preparacao: "Iniciar preparação", em_deslocamento: "Saiu para instalação", no_local: "Cheguei no local",
   em_instalacao: "Iniciar instalação", finalizado: "Finalizar pedido",
 };
 

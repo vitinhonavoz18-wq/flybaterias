@@ -80,10 +80,37 @@ try {
     await page.getByText("Pedidos recebidos hoje").waitFor({ timeout: 15000 });
   });
 
+  await test("Ranking de competitividade: posições anônimas, sem dados de concorrentes na rede", async () => {
+    const bodies = [];
+    const onResp = async (r) => { if (/rpc\/(store_competitiveness|simulate_price)/.test(r.url())) bodies.push(await r.text().catch(() => "")); };
+    page.on("response", onResp);
+    await page.goto(BASE + "/painel/ranking");
+    await page.getByRole("heading", { name: "Ranking de competitividade" }).waitFor();
+    await page.locator('[data-testid="rank-card"]').first().waitFor({ timeout: 20000 });
+    await page.getByText("Sua loja").first().waitFor();
+    await page.locator('[data-testid="rank-card"]').first().getByRole("button", { name: "Editar preço" }).click();
+    await page.getByRole("button", { name: "Simular posição" }).click();
+    await page.getByText(/Com R\$ .*: \d+º de \d+/).waitFor({ timeout: 15000 });
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await page.waitForTimeout(500);
+    page.off("response", onResp);
+    const all = bodies.join(" ");
+    assert(bodies.length >= 2, "respostas do ranking não capturadas");
+    for (const other of ["Barra Energia", "Iguatemi Power", "Cabula Car", "trade_name", "cnpj", "owner"]) assert(!all.includes(other), `vazou: ${other}`);
+    await shot(page, "03b-ranking");
+  });
+
+  await test("Notificações e desempenho da loja", async () => {
+    await page.goto(BASE + "/painel/notificacoes");
+    await page.getByRole("heading", { name: "Notificações" }).waitFor();
+    await page.goto(BASE + "/painel/desempenho");
+    await page.locator('[data-testid="sales-summary"]').getByText("Valor líquido da loja").waitFor({ timeout: 15000 });
+  });
+
   await test("Kanban de pedidos carrega", async () => {
     await page.goto(BASE + "/painel/pedidos");
-    await page.getByRole("heading", { name: "Pedidos", exact: true }).waitFor();
-    await page.getByText("Em preparação").first().waitFor();
+    await page.getByRole("heading", { name: "Pedidos em tempo real", exact: true }).waitFor();
+    for (const c of ["Preparando", "Saiu para instalação", "Entrega finalizada"]) await page.getByRole("heading", { name: c, exact: true }).waitFor();
     await page.waitForTimeout(2000);
     await shot(page, "03-kanban");
   });

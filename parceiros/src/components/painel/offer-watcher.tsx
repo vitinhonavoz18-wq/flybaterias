@@ -16,9 +16,10 @@ import { errorMessage, cn } from "@/lib/utils";
 interface Offer {
   offer_id: string; order_number: number; offered_at: string; expires_at: string; server_now: string;
   vehicle: { make?: string; model?: string; year?: number; version?: string; engine?: string; start_stop?: boolean };
-  product: { brand: string; model: string; sku: string; ampere_hours: number; technology: string };
+  product: { brand: string; model: string; sku: string; ampere_hours: number; technology: string; polarity?: string | null };
   quantity: number; neighborhood: string | null; city: string; distance_km: number | null; payout_cents: number; travel_fee_cents: number;
   service_mode: string; requested_deadline: string | null; priority: string; payment_method: string; amount_to_collect_cents: number | null; manual: boolean;
+  sale_price_cents: number | null; commission_cents: number | null; net_cents: number; notes: string | null;
 }
 
 /**
@@ -104,7 +105,7 @@ export function OfferWatcher() {
           <Button variant="success" size="lg" onClick={accept} loading={busy === "accept"} className="text-base">ACEITAR PEDIDO</Button>
         </div>
       )}>
-      <div className="space-y-4">
+      <div className="-m-1 space-y-4 rounded-2xl p-1 ring-2 ring-volt [animation:var(--animate-pulse-ring)]" data-testid="offer-popup">
         <div>
           <div className="mb-1.5 flex items-center justify-between text-sm">
             <span className="flex items-center gap-1.5 font-medium"><Clock3 className="size-4" /> Tempo para aceitar</span>
@@ -114,20 +115,22 @@ export function OfferWatcher() {
             <div className={cn("h-full rounded-full transition-[width] duration-200", urgent ? "bg-danger" : "bg-volt")} style={{ width: `${pct}%` }} />
           </div>
         </div>
-        <div className="rounded-2xl bg-success-soft p-4 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wide text-success">Você recebe</p>
-          <p className="tabular text-3xl font-extrabold text-success">{money(offer.payout_cents + offer.travel_fee_cents)}</p>
-          {offer.travel_fee_cents > 0 && <p className="text-xs text-success/80">{money(offer.payout_cents)} + {money(offer.travel_fee_cents)} de deslocamento</p>}
+        <div className="grid grid-cols-3 gap-2 text-center" data-testid="offer-values">
+          <div className="rounded-2xl bg-surface-2 p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Valor da venda</p><p className="tabular text-lg font-bold">{money(offer.sale_price_cents)}</p></div>
+          <div className="rounded-2xl bg-surface-2 p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Comissão FlyBaterias</p><p className="tabular text-lg font-bold">{money(offer.commission_cents)}</p></div>
+          <div className="rounded-2xl bg-success-soft p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-success">Você recebe</p><p className="tabular text-2xl font-extrabold text-success">{money(offer.net_cents ?? offer.payout_cents + offer.travel_fee_cents)}</p></div>
         </div>
+        {offer.travel_fee_cents > 0 && <p className="-mt-2 text-center text-xs text-success">{money(offer.payout_cents)} de repasse + {money(offer.travel_fee_cents)} de deslocamento</p>}
         {rejecting ? (
           <div><p className="mb-1.5 text-sm font-medium">Motivo da recusa (opcional)</p><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex.: sem entregador disponível" /></div>
         ) : (
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <Info icon={Battery} label="Produto" value={`${offer.product.brand} ${offer.product.model}${offer.quantity > 1 ? ` (x${offer.quantity})` : ""}`} sub={`${offer.product.ampere_hours}Ah · ${TECHNOLOGY[offer.product.technology] ?? offer.product.technology} · ${offer.product.sku}`} />
+            <Info icon={Battery} label="Produto" value={`${offer.product.brand} ${offer.product.model}${offer.quantity > 1 ? ` (x${offer.quantity})` : ""}`} sub={`${offer.product.ampere_hours}Ah · ${TECHNOLOGY[offer.product.technology] ?? offer.product.technology}${offer.product.polarity ? ` · polo ${offer.product.polarity}` : ""} · ${offer.product.sku}`} />
             <Info icon={Car} label="Veículo" value={[v.make, v.model].filter(Boolean).join(" ") || "—"} sub={[v.year, v.version, v.engine, v.start_stop ? "Start-Stop" : null].filter(Boolean).join(" · ")} />
             <Info icon={MapPin} label="Região" value={[offer.neighborhood, offer.city].filter(Boolean).join(" — ")} sub={offer.distance_km != null ? `≈ ${String(offer.distance_km).replace(".", ",")} km da loja` : undefined} />
             <Info icon={Truck} label="Atendimento" value={SERVICE_MODE[offer.service_mode] ?? offer.service_mode} sub={offer.requested_deadline ?? (offer.priority !== "normal" ? `Prioridade ${offer.priority}` : undefined)} />
-            {offer.amount_to_collect_cents != null && <Info icon={Wallet} label="Cobrar do cliente na entrega" value={money(offer.amount_to_collect_cents)} sub={PAYMENT_METHOD[offer.payment_method]} />}
+            <Info icon={Wallet} label="Pagamento" value={PAYMENT_METHOD[offer.payment_method] ?? offer.payment_method} sub={offer.amount_to_collect_cents != null ? `Cobrar na entrega: ${money(offer.amount_to_collect_cents)}` : "Já tratado pela FlyBaterias"} />
+            {offer.notes && <div className="rounded-xl border border-volt/50 bg-volt/10 p-3 text-sm sm:col-span-2"><span className="font-semibold">Observações: </span>{offer.notes}</div>}
           </dl>
         )}
         <p className="flex items-center gap-1.5 text-xs text-muted"><Volume2 className="size-3.5" /> Os dados do cliente são liberados após o aceite. {offers.length > 1 && `Mais ${offers.length - 1} oferta(s) na fila.`}</p>

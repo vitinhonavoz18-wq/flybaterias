@@ -416,7 +416,8 @@ describe("Segurança e isolamento multi-tenant", () => {
     expect(await as(A.owner, `select * from public.orders where id = $1`, [o.order_id])).toHaveLength(0);
     const offers = (await one(A.owner, `select public.my_offers($1) r`, [A.id])).r;
     expect(offers).toHaveLength(1);
-    expect(JSON.stringify(offers)).not.toMatch(/Cliente Teste|71988887777|sale_price/);
+    // Regra atual (pedido do proprietário): a oferta mostra venda/comissão/líquido, mas nunca dados pessoais do cliente antes do aceite
+    expect(JSON.stringify(offers)).not.toMatch(/Cliente Teste|71988887777|customer_name|customer_phone|street/);
     await as(A.owner, `select public.accept_offer($1)`, [offers[0].offer_id]);
     expect((await as(A.owner, `select customer_name from public.orders where id = $1`, [o.order_id]))[0].customer_name).toBe("Cliente Teste");
 
