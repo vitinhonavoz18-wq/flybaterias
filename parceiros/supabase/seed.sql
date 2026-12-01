@@ -5,11 +5,11 @@
 --
 -- Proteção: o script só roda se você liberar explicitamente na mesma sessão:
 --   select set_config('app.allow_demo_seed', 'on', false);
--- Senha das contas demo: definida na variável abaixo (troque se quiser). NUNCA use em produção.
+-- Senha das contas demo: informada na execução (app.demo_password). Nunca fica no código.
 -- =====================================================================
 do $seed$
 declare
-  v_pwd text := 'Demo@Fly2026';
+  v_pwd text := current_setting('app.demo_password', true);
   v_has_pwd boolean;
   v_has_identities boolean;
   cat_auto uuid; cat_efb uuid; cat_agm uuid; cat_moto uuid; cat_pick uuid; cat_truck uuid; cat_util uuid;
@@ -26,6 +26,9 @@ declare
 begin
   if coalesce(current_setting('app.allow_demo_seed', true), '') <> 'on' then
     raise exception 'Seed de demonstração bloqueado. Execute antes: select set_config(''app.allow_demo_seed'', ''on'', false);';
+  end if;
+  if coalesce(length(v_pwd), 0) < 12 then
+    raise exception 'Defina uma senha forte para as contas demo: select set_config(''app.demo_password'', ''<senha com 12+ caracteres>'', false);';
   end if;
   if exists (select 1 from public.stores where is_demo) then
     raise notice 'Dados de demonstração já existem. Nada foi alterado.'; return;
@@ -90,8 +93,8 @@ begin
   for i in 1..9 loop
     u := gen_random_uuid();
     if v_has_pwd then
-      execute format($q$insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data, raw_app_meta_data, created_at, updated_at)
-        values (%L, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', %L, extensions.crypt(%L, extensions.gen_salt('bf')), now(), %L::jsonb, '{"provider":"email","providers":["email"]}'::jsonb, now(), now())$q$,
+      execute format($q$insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data, raw_app_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+        values (%L, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', %L, extensions.crypt(%L, extensions.gen_salt('bf')), now(), %L::jsonb, '{"provider":"email","providers":["email"]}'::jsonb, now(), now(), '', '', '', '')$q$,
         u, case when i <= 5 then 'lojista'||i||'@demo.flybaterias.test' when i = 6 then 'admin@demo.flybaterias.test' when i = 7 then 'atendente@demo.flybaterias.test' when i = 8 then 'financeiro@demo.flybaterias.test' else 'super@demo.flybaterias.test' end,
         v_pwd, jsonb_build_object('full_name', case when i <= 5 then '[DEMO] Lojista '||i when i = 6 then '[DEMO] Admin Operacional' when i = 7 then '[DEMO] Atendente' when i = 8 then '[DEMO] Financeiro' else '[DEMO] Super Admin' end)::text);
       if v_has_identities then
@@ -177,5 +180,5 @@ begin
     ('[DEMO] Lead Carla', '71966660003', 'venda_perdida', 'organico', 'Polo 2020', 'Cabula', null, null, true);
   update public.leads set lost_reason = 'Preço' where name = '[DEMO] Lead Carla';
   update public.stores set cooldown_until = null where is_demo;
-  raise notice 'Demo criado: 5 lojas, % baterias, pedidos e histórico. Senha das contas *@demo.flybaterias.test: %', array_length(bat, 1), v_pwd;
+  raise notice 'Demo criado: 5 lojas, % baterias, pedidos e histórico.', array_length(bat, 1);
 end $seed$;
