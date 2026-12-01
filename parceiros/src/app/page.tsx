@@ -51,7 +51,7 @@ export default function Landing() {
 
       <link rel="preload" as="image" type="image/avif" imageSrcSet="/brand/hero/partner-network-960.avif 960w, /brand/hero/partner-network-1672.avif 1672w" imageSizes="(min-width: 1280px) 62vw, 100vw" fetchPriority="high" />
       {/* HERO */}
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#06142f_0%,#071833_55%,#0a1d42_100%)] text-white">
+      <section className="relative overflow-hidden bg-abyss bg-[linear-gradient(180deg,#06142f_0%,#071833_55%,#0a1d42_100%)] text-white">
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.03)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_30%_50%,black,transparent_70%)]" />
         <div className="relative mx-auto grid max-w-[1680px] px-4 sm:px-6 xl:px-12 gap-8 py-16 md:py-24 xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)] xl:items-center xl:gap-4 2xl:grid-cols-[minmax(0,580px)_minmax(0,1fr)]">
           <div>
