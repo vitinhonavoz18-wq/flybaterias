@@ -44,7 +44,7 @@ Pré-requisitos: `CLOUDFLARE_API_TOKEN` com **Workers Scripts: Edit**, **Workers
 - Push na `main` ou na branch de entrega, ou execução manual: valida e executa `npm run cf:deploy`, depois verifica o endereço (HTTP 200).
 - Usa o secret `CLOUDFLARE_API_TOKEN` por referência.
 
-> Situação em 01/12/2026: o repositório não possui branch `main` (a branch padrão é `claude/cool-wozniak-ce1bxk`) e não houve nenhuma execução do GitHub Actions registrada no repositório. Para o deploy automático funcionar é preciso: (1) Actions habilitado em *Settings → Actions*, (2) secret `CLOUDFLARE_API_TOKEN` cadastrado em *Settings → Secrets and variables → Actions* com as permissões acima. As publicações desta entrega foram feitas pelo Wrangler com o mesmo processo (`npm run cf:deploy`).
+> **Situação em 01/12/2026:** o GitHub Actions está ativo e a etapa de **validação passa** (tipos, lint e 32 testes). A etapa de **publicação automática** para com o aviso *"Secret ausente"*, porque o repositório **não tem** o secret `CLOUDFLARE_API_TOKEN` (o site comercial também é publicado manualmente). Para ativar o deploy automático: GitHub → repositório → *Settings → Secrets and variables → Actions → New repository secret* → nome `CLOUDFLARE_API_TOKEN`, valor = token do Cloudflare com **Workers Scripts: Edit**, **Workers KV Storage: Edit** e **Workers Routes: Edit** (zona conectfly.com.br). O próprio pipeline verifica o token e mostra o resultado como anotação, sem exibir o valor. A branch de produção do pipeline é `main` (ainda não existe; a branch padrão atual é `claude/cool-wozniak-ce1bxk`). Enquanto isso, a branch de entrega também publica.
 
 ## Problemas resolvidos
 
