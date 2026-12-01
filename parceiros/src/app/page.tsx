@@ -5,6 +5,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button-class";
 import { HowItWorks, Reveal } from "@/components/landing";
+import { AnimatedPartnerNetwork } from "@/components/partner-network/animated-partner-network";
 
 export const metadata: Metadata = {
   title: "Seja parceiro FlyBaterias — receba pedidos de baterias na sua loja",
@@ -53,7 +54,7 @@ export default function Landing() {
         <div aria-hidden className="absolute -right-40 -top-56 size-[680px] rounded-full bg-royal/45 blur-3xl" />
         <div aria-hidden className="absolute -bottom-48 left-1/4 size-[420px] rounded-full bg-volt/15 blur-3xl" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-20 md:py-28 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-20 md:py-28 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:items-center xl:gap-6">
           <div>
             <p className="eyebrow text-volt">Programa de parceiros FlyBaterias</p>
             <h1 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">Sua loja vende baterias. <span className="text-volt">A FlyBaterias traz os clientes.</span></h1>
@@ -64,28 +65,9 @@ export default function Landing() {
             </div>
             <p className="mt-5 flex items-center gap-2 text-sm text-[#9aabc8]"><ShieldCheck className="size-4 text-volt" /> Sem mensalidade · sem adesão · sem anúncio antecipado</p>
           </div>
-          <Reveal>
-            <div className="relative mx-auto w-full max-w-md">
-              <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-5 shadow-pop backdrop-blur">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#9aabc8]">Painel do parceiro</span>
-                  <span className="flex items-center gap-1.5 rounded-full bg-[#34d27f]/15 px-2.5 py-1 text-xs font-semibold text-[#34d27f]"><span className="size-1.5 rounded-full bg-current" />Online</span>
-                </div>
-                <div className="mt-4 rounded-2xl border border-volt/40 bg-abyss-2 p-4 [animation:var(--animate-pulse-ring)]">
-                  <p className="eyebrow text-volt">Novo pedido</p>
-                  <p className="mt-2 text-lg font-bold">Bateria 60Ah · Instalação</p>
-                  <p className="text-sm text-[#9aabc8]">Exemplo ilustrativo da tela de oferta</p>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <span className="rounded-xl bg-[#34d27f] py-2.5 text-center text-sm font-bold text-[#06142f]">Aceitar</span>
-                    <span className="rounded-xl bg-white/10 py-2.5 text-center text-sm font-bold">Recusar</span>
-                  </div>
-                </div>
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-[#9aabc8]">
-                  {["Novos", "Em rota", "Finalizados"].map((l) => <div key={l} className="rounded-xl bg-white/5 py-3">{l}</div>)}
-                </div>
-              </div>
-            </div>
-          </Reveal>
+          <div className="relative -mx-4 sm:mx-auto sm:w-full sm:max-w-4xl xl:mx-0 xl:w-[calc(100%+9rem)] xl:max-w-none 2xl:w-[calc(100%+16rem)]">
+            <AnimatedPartnerNetwork />
+          </div>
         </div>
       </section>
 

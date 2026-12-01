@@ -123,7 +123,9 @@ describe("Saúde do sistema e autorização avançada", () => {
     const { battery } = await catalogFixture();
     const A = await makeStore({ name: "Saúde", payout: 28000, stock: 2, battery, online: false });
     const o = await createOrder(battery);
-    await sys(`update public.orders set status = 'aguardando_distribuicao', updated_at = now() - interval '10 minutes' where id = $1`, [o.order_id]);
+    await sys(`update public.orders set status = 'aguardando_distribuicao' where id = $1`, [o.order_id]);
+    // updated_at é gravado com o horário real pelo gatilho; avançamos o relógio simulado (usado pela função) em 10 min
+    setClock(new Date(Date.now() + 10 * 60_000));
     const h = (await one(admin, `select public.system_health() r`)).r;
     expect(h.stuck_distribution).toBeGreaterThanOrEqual(1);
     await expectError(as(A.owner, `select public.system_health()`), /Sem permissão/);

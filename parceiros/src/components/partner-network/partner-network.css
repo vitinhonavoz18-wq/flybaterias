@@ -1,0 +1,128 @@
+/* AnimatedPartnerNetwork — rede de parceiros do hero
+   Imagem base (AVIF/WebP) + camada SVG transparente no mesmo viewBox (1672 × 941). */
+
+.apn {
+  --k: 1; /* multiplicador de espessura (traços ficam legíveis em telas pequenas) */
+  position: relative;
+  margin: 0;
+  isolation: isolate;
+}
+
+/* Iluminação ambiente azul e amarela atrás da cidade */
+.apn-ambient {
+  position: absolute;
+  inset: -12% -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 46% at 50% 52%, rgb(31 99 224 / 0.38), transparent 70%),
+    radial-gradient(22% 20% at 47% 58%, rgb(255 208 0 / 0.14), transparent 75%),
+    radial-gradient(30% 30% at 82% 28%, rgb(0 71 187 / 0.28), transparent 70%);
+}
+
+.apn-stage {
+  position: relative;
+  aspect-ratio: 1672 / 941; /* reserva o espaço: sem layout shift */
+  /* Bordas dissolvidas no azul-escuro do hero, preservando todas as etiquetas (sem moldura) */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 11%, #000 91%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 6%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 11%, #000 91%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 6%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Imagem + SVG sempre juntos (mesmo sistema de coordenadas) */
+.apn-layer { position: absolute; inset: 0; }
+
+.apn-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Vinheta suave para fundir com o fundo do hero */
+.apn-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 78% at 50% 48%, transparent 62%, rgb(6 20 47 / 0.5) 100%);
+}
+
+.apn-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  mix-blend-mode: screen; /* a luz soma com a imagem, como iluminação real */
+}
+
+.apn-route { fill: none; stroke: none; }
+
+/* Pulso: halo largo + rastro dourado + núcleo + cabeça branca-amarelada */
+.apn-trail, .apn-core, .apn-head { fill: none; stroke-linecap: round; }
+.apn-trail     { stroke: #ffe066; stroke-opacity: 0.75; stroke-width: calc(9px * var(--k)); }
+.apn-core      { stroke: #fffbe3; stroke-opacity: 1;    stroke-width: calc(5px * var(--k)); }
+.apn-head      { stroke: #ffffff; stroke-width: calc(14px * var(--k)); }
+
+.apn-emit        { fill: #ffe25a; }
+.apn-ring-strong { fill: none; stroke: #fff3b0; stroke-width: calc(3.6px * var(--k)); }
+
+/* ---- Camada decorativa (compositor: só transform e opacity) ---- */
+.apn-deco { position: absolute; inset: 0; pointer-events: none; }
+.apn-deco > span { position: absolute; display: block; border-radius: 50%; will-change: transform, opacity; }
+.apn-hub-glow {
+  background: radial-gradient(closest-side, rgb(77 155 255 / 0.55), rgb(31 99 224 / 0.22) 55%, transparent);
+  animation: apn-breathe 3.6s ease-in-out infinite;
+}
+.apn-wave {
+  border: 2px solid rgb(124 192 255 / 0.85);
+  opacity: 0;
+  animation: apn-wave 3.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+.apn-ring {
+  border: 2px solid rgb(255 208 0 / 0.9);
+  opacity: 0;
+  animation: apn-ring 3s ease-out infinite;
+}
+.apn-dot {
+  background: radial-gradient(closest-side, #b9ffd6, rgb(52 210 127 / 0.7) 40%, transparent);
+  opacity: 0.2;
+  animation: apn-dot 2.6s ease-in-out infinite;
+}
+@keyframes apn-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.75; } }
+@keyframes apn-wave { 0% { transform: scale(0.39); opacity: 0; } 15% { opacity: 0.7; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes apn-ring { 0% { transform: scale(0.29); opacity: 0.75; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes apn-dot { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.85; } }
+.apn[data-paused] .apn-deco > span { animation-play-state: paused; }
+
+@media (max-width: 1023px) { .apn { --k: 1.35; } }
+@media (max-width: 640px) {
+  .apn { --k: 1.9; }
+  /* celular: menos camadas simultâneas */
+  .apn-dot { display: none; }
+  /* cidade 18% maior: corta só as bordas vazias, preservando todas as etiquetas */
+  .apn-stage {
+    aspect-ratio: 1672 / 1010;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 4%, #000 88%, transparent 100%);
+    mask-image:
+      linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 4%, #000 88%, transparent 100%);
+  }
+  .apn-layer { inset: auto; width: 118%; left: -9%; top: 50%; aspect-ratio: 1672 / 941; transform: translateY(-50%); }
+}
+
+/* Acessibilidade: sem movimento, fica só a ilustração estática */
+@media (prefers-reduced-motion: reduce) {
+  .apn-fx, .apn-deco { display: none; }
+}
