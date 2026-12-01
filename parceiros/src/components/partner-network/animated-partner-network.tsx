@@ -125,12 +125,11 @@ export function AnimatedPartnerNetwork({ className = "" }: { className?: string 
 
   return (
     <figure ref={figRef} className={`apn ${className}`} aria-label="Ilustração: a central FlyBaterias distribuindo oportunidades de venda para estabelecimentos parceiros da cidade">
-      <div aria-hidden className="apn-ambient" />
       <div className="apn-stage">
         <div className="apn-layer">
         <picture>
-          <source type="image/avif" srcSet="/brand/hero/partner-network-960.avif 960w, /brand/hero/partner-network-1672.avif 1672w" sizes="(min-width: 1024px) 62vw, 100vw" />
-          <source type="image/webp" srcSet="/brand/hero/partner-network-960.webp 960w, /brand/hero/partner-network-1672.webp 1672w" sizes="(min-width: 1024px) 62vw, 100vw" />
+          <source type="image/avif" srcSet="/brand/hero/partner-network-960.avif 960w, /brand/hero/partner-network-1672.avif 1672w" sizes="(min-width: 1280px) 62vw, 100vw" />
+          <source type="image/webp" srcSet="/brand/hero/partner-network-960.webp 960w, /brand/hero/partner-network-1672.webp 1672w" sizes="(min-width: 1280px) 62vw, 100vw" />
           {/* eslint-disable-next-line @next/next/no-img-element -- imagem estática do hero com <picture> AVIF/WebP e prioridade de carregamento */}
           <img src="/brand/hero/partner-network-1672.webp" width={VIEWBOX.width} height={VIEWBOX.height} alt="" fetchPriority="high" decoding="async" className="apn-img" />
         </picture>

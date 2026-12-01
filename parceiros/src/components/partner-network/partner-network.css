@@ -8,29 +8,20 @@
   isolation: isolate;
 }
 
-/* Iluminação ambiente azul e amarela atrás da cidade */
-.apn-ambient {
-  position: absolute;
-  inset: -12% -10%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(42% 46% at 50% 52%, rgb(31 99 224 / 0.38), transparent 70%),
-    radial-gradient(22% 20% at 47% 58%, rgb(255 208 0 / 0.14), transparent 75%),
-    radial-gradient(30% 30% at 82% 28%, rgb(0 71 187 / 0.28), transparent 70%);
-}
-
 .apn-stage {
   position: relative;
   aspect-ratio: 1672 / 941; /* reserva o espaço: sem layout shift */
-  /* Bordas dissolvidas no azul-escuro do hero, preservando todas as etiquetas (sem moldura) */
+  /* Dissolve a cidade no fundo do hero por todos os lados, com cantos arredondados
+     (sem borda perceptível), mantendo todas as etiquetas totalmente visíveis */
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0, #000 11%, #000 91%, transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 6%, #000 84%, transparent 100%);
-  -webkit-mask-composite: source-in;
+    linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.12) 3%, rgb(0 0 0 / 0.4) 7%, rgb(0 0 0 / 0.75) 11%, #000 15%, #000 86%, rgb(0 0 0 / 0.7) 90%, rgb(0 0 0 / 0.3) 95%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.1) 2%, rgb(0 0 0 / 0.35) 5%, rgb(0 0 0 / 0.7) 8%, #000 11%, #000 70%, rgb(0 0 0 / 0.6) 82%, rgb(0 0 0 / 0.2) 92%, transparent 100%),
+    radial-gradient(ellipse 66% 70% at 50% 44%, #000 72%, rgb(0 0 0 / 0.45) 88%, transparent 100%);
+  -webkit-mask-composite: source-in, source-in;
   mask-image:
-    linear-gradient(to right, transparent 0, #000 11%, #000 91%, transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 6%, #000 84%, transparent 100%);
+    linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.12) 3%, rgb(0 0 0 / 0.4) 7%, rgb(0 0 0 / 0.75) 11%, #000 15%, #000 86%, rgb(0 0 0 / 0.7) 90%, rgb(0 0 0 / 0.3) 95%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.1) 2%, rgb(0 0 0 / 0.35) 5%, rgb(0 0 0 / 0.7) 8%, #000 11%, #000 70%, rgb(0 0 0 / 0.6) 82%, rgb(0 0 0 / 0.2) 92%, transparent 100%),
+    radial-gradient(ellipse 66% 70% at 50% 44%, #000 72%, rgb(0 0 0 / 0.45) 88%, transparent 100%);
   mask-composite: intersect;
 }
 
@@ -46,14 +37,6 @@
   -webkit-user-drag: none;
 }
 
-/* Vinheta suave para fundir com o fundo do hero */
-.apn-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 75% 78% at 50% 48%, transparent 62%, rgb(6 20 47 / 0.5) 100%);
-}
 
 .apn-fx {
   position: absolute;

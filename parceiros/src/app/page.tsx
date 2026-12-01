@@ -38,7 +38,7 @@ export default function Landing() {
   return (
     <div className="bg-bg">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-abyss/85 text-white backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex h-16 max-w-[1680px] px-4 sm:px-6 xl:px-12 items-center justify-between">
           <Link href="/" aria-label="FlyBaterias Parceiros"><Logo variant="dark" className="h-10" /></Link>
           <nav className="flex items-center gap-1 sm:gap-2">
             <a href="#como-funciona" className="hidden rounded-lg px-3 py-2 text-sm text-[#c8d4ea] hover:text-white md:block">Como funciona</a>
@@ -49,12 +49,11 @@ export default function Landing() {
         </div>
       </header>
 
+      <link rel="preload" as="image" type="image/avif" imageSrcSet="/brand/hero/partner-network-960.avif 960w, /brand/hero/partner-network-1672.avif 1672w" imageSizes="(min-width: 1280px) 62vw, 100vw" fetchPriority="high" />
       {/* HERO */}
-      <section className="relative overflow-hidden bg-abyss text-white">
-        <div aria-hidden className="absolute -right-40 -top-56 size-[680px] rounded-full bg-royal/45 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-48 left-1/4 size-[420px] rounded-full bg-volt/15 blur-3xl" />
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-20 md:py-28 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:items-center xl:gap-6">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#06142f_0%,#071833_55%,#0a1d42_100%)] text-white">
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.03)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_30%_50%,black,transparent_70%)]" />
+        <div className="relative mx-auto grid max-w-[1680px] px-4 sm:px-6 xl:px-12 gap-8 py-16 md:py-24 xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)] xl:items-center xl:gap-4 2xl:grid-cols-[minmax(0,580px)_minmax(0,1fr)]">
           <div>
             <p className="eyebrow text-volt">Programa de parceiros FlyBaterias</p>
             <h1 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">Sua loja vende baterias. <span className="text-volt">A FlyBaterias traz os clientes.</span></h1>
@@ -65,7 +64,7 @@ export default function Landing() {
             </div>
             <p className="mt-5 flex items-center gap-2 text-sm text-[#9aabc8]"><ShieldCheck className="size-4 text-volt" /> Sem mensalidade · sem adesão · sem anúncio antecipado</p>
           </div>
-          <div className="relative -mx-4 sm:mx-auto sm:w-full sm:max-w-4xl xl:mx-0 xl:w-[calc(100%+9rem)] xl:max-w-none 2xl:w-[calc(100%+16rem)]">
+          <div className="relative -mx-4 sm:mx-auto sm:w-full sm:max-w-4xl xl:-mr-12 xl:ml-0 xl:w-[calc(100%+3rem)] xl:max-w-none">
             <AnimatedPartnerNetwork />
           </div>
         </div>

@@ -60,6 +60,23 @@ for (let i = 0; i < todo.length; i += 50) {
   const j = await r.json();
   if (!j.success) { console.error("Falha no envio:", JSON.stringify(j.errors)); process.exit(1); }
 }
+// Mantém no índice os arquivos /_next/static de versões anteriores (30 dias): quem ainda está
+// com uma página antiga aberta, ou recebe HTML antigo durante a propagação do deploy,
+// continua conseguindo carregar os scripts/estilos daquela versão (eles seguem no KV).
+const HISTORY_KEY = "meta%2Fstatic-history";
+const KEEP_MS = 30 * 24 * 3600 * 1000;
+let history = {};
+const hr = await fetch(`${API}/values/${HISTORY_KEY}`, { headers: auth });
+if (hr.ok) { try { history = await hr.json(); } catch { history = {}; } }
+const now = Date.now();
+for (const [rel, entry] of Object.entries(manifest)) if (rel.startsWith("/_next/static/")) history[rel] = { e: entry, t: now };
+let kept = 0;
+for (const [rel, h] of Object.entries(history)) {
+  if (now - h.t > KEEP_MS || (!existing.has(h.e[0]) && !entries.some((x) => x.key === h.e[0]))) { delete history[rel]; continue; }
+  if (!manifest[rel]) { manifest[rel] = h.e; kept++; }
+}
+const hw = await fetch(`${API}/values/${HISTORY_KEY}`, { method: "PUT", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(history) });
+if (!hw.ok) console.warn("Aviso: não foi possível salvar o histórico de arquivos estáticos.");
 fs.writeFileSync(".open-next/kv-manifest.mjs", `// Gerado por scripts/kv-assets.mjs — não editar\nexport const assets = ${JSON.stringify(manifest)};\n`);
 const bytes = entries.reduce((s, e) => s + e.buf.length, 0);
-console.log(`Arquivos estáticos: ${files.length} (${(bytes / 1024).toFixed(0)} KiB). Enviados agora: ${todo.length}. Já existentes: ${files.length - todo.length}.`);
+console.log(`Arquivos estáticos: ${files.length} (${(bytes / 1024).toFixed(0)} KiB). Enviados agora: ${todo.length}. Já existentes: ${files.length - todo.length}. Mantidos de versões anteriores: ${kept}.`);
