@@ -13,6 +13,7 @@ import { supabase } from "@/lib/supabase/client";
 import { accountSchema, isValidCpf } from "@/lib/validation";
 import { maskCpf, maskPhone, onlyDigits } from "@/lib/format";
 import { env } from "@/lib/env";
+import { useAccess } from "@/hooks/use-access";
 import { errorMessage } from "@/lib/utils";
 
 const schema = accountSchema.and(z.object({ cpf: z.string().optional().refine((v) => !v || isValidCpf(v), "CPF inválido") }));
@@ -21,6 +22,7 @@ function SignupForm() {
   const router = useRouter();
   const params = useSearchParams();
   const invite = params.get("convite");
+  const { refresh } = useAccess();
   const [sentTo, setSentTo] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(schema), defaultValues: { full_name: "", email: "", whatsapp: "", password: "", confirm: "", cpf: "" } });
@@ -33,8 +35,11 @@ function SignupForm() {
       options: { data: { full_name: v.full_name.trim(), phone: v.whatsapp, cpf: v.cpf ? onlyDigits(v.cpf) : undefined }, emailRedirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent(next)}` },
     });
     if (error) return setError(/registered|already/i.test(error.message) ? "Este e-mail já possui conta. Faça login para continuar o cadastro." : errorMessage(error));
-    if (data.session) router.replace(next);
-    else setSentTo(v.email);
+    if (data.session) {
+      // Sem confirmação de e-mail: a conta já entra e segue direto para a próxima etapa
+      await refresh();
+      router.replace(next);
+    } else setSentTo(v.email);
   });
 
   if (sentTo) return (
