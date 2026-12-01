@@ -2,6 +2,8 @@
 
 Plataforma da **FlyBaterias** (ecossistema Conectfly) que conecta a demanda captada pela FlyBaterias a uma **rede de lojas parceiras** de baterias automotivas. A FlyBaterias anuncia, atende e vende; o **motor de distribuição** escolhe automaticamente a loja elegível de **menor custo**, que aceita, entrega e instala.
 
+**No ar (homologação):** https://parceiros.flybaterias.conectfly.com.br — admin em `/admin`, cadastro de parceiros em `/cadastro`. Publicação e rollback: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 > Independente do site comercial (`../` — flybaterias.conectfly.com.br). Nenhum arquivo do site foi alterado além de excluir esta pasta da verificação dele.
 
 ## Módulos
@@ -44,6 +46,7 @@ npm run test:db     # recria banco local e roda os testes do banco (motor, estoq
 npm run test        # banco + unitários
 npm run build && npm run test:e2e   # navegador (Playwright)
 npm run lint && npm run typecheck
+npm run test:live   # ambiente publicado (ver docs/DEPLOY.md → Monitoramento)
 ```
 Resultado atual: [docs/RELATORIO-DE-TESTES.md](docs/RELATORIO-DE-TESTES.md).
 

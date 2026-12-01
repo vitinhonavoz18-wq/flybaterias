@@ -24,7 +24,7 @@ concurrency:
 env:
   NEXT_PUBLIC_SUPABASE_URL: https://ynraxdvmwrsugbexndaf.supabase.co
   NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_JL1CTL42DpClUy0F2mz_bw_FbG3PF8M
-  NEXT_PUBLIC_APP_URL: https://flybaterias-parceiros.vitinhonavoz18.workers.dev
+  NEXT_PUBLIC_APP_URL: https://parceiros.flybaterias.conectfly.com.br
   NEXT_PUBLIC_APP_ENV: staging
 
 jobs:
@@ -76,14 +76,10 @@ jobs:
           cache: npm
           cache-dependency-path: parceiros/package-lock.json
       - run: npm ci
-      - name: Build (OpenNext para Cloudflare)
-        run: npx opennextjs-cloudflare build
-      - name: Tamanho do Worker (limite do plano gratuito: 3 MB compactado)
-        run: npx wrangler deploy --dry-run --outdir .size-check 2>&1 | grep -i "total upload" | tee -a "$GITHUB_STEP_SUMMARY"
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      - name: Deploy (código + arquivos estáticos)
-        run: npx opennextjs-cloudflare deploy
+      - name: Build + arquivos estáticos no KV + deploy do Worker
+        # scripts/kv-assets.mjs envia só os arquivos novos; o token precisa de
+        # "Workers Scripts: Edit" e "Workers KV Storage: Edit".
+        run: npm run cf:deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Verificar publicação

@@ -45,7 +45,7 @@ export default function OnboardingPage() {
     const r = data as { ok: boolean; missing?: string[] };
     if (!r.ok) { setMissing(r.missing ?? []); return; }
     toast.success("Cadastro enviado!", "Nossa equipe vai analisar e você será avisado.");
-    await refresh();
+    await refresh({ silent: true });
     await loadStore(store.id);
   }
 
@@ -73,7 +73,7 @@ export default function OnboardingPage() {
         <Stepper current={step} onStep={go} maxReached={store ? maxReached : 1} />
         {store?.status === "changes_requested" && <Alert tone="warning" title="Correções solicitadas pela FlyBaterias">{store.status_reason}</Alert>}
         <Card className="p-5 sm:p-6">
-          {step === 1 && <><h2 className="mb-4 text-lg font-bold">Dados da empresa</h2><CompanyForm store={store} submitLabel="Salvar e continuar" onSaved={async (id) => { await refresh(); await loadStore(id); go(2); }} /></>}
+          {step === 1 && <><h2 className="mb-4 text-lg font-bold">Dados da empresa</h2><CompanyForm store={store} submitLabel="Salvar e continuar" onSaved={async (id) => { await refresh({ silent: true }); await loadStore(id); go(2); }} /></>}
           {step === 2 && store && <><h2 className="mb-4 text-lg font-bold">Capacidade operacional</h2><OperationForm store={store} submitLabel="Salvar e continuar" onSaved={async () => { await loadStore(store.id); go(3); }} /></>}
           {step === 3 && store && <>
             <h2 className="mb-1 text-lg font-bold">Área de atendimento</h2>

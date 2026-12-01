@@ -7,12 +7,13 @@ import { Alert, Button, Field, Input } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { errorMessage } from "@/lib/utils";
 import { homeFor } from "@/lib/home";
-import type { Access } from "@/hooks/use-access";
+import { useAccess, type Access } from "@/hooks/use-access";
 import { isConfigured } from "@/lib/env";
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
+  const { refresh } = useAccess();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
@@ -25,6 +26,7 @@ function LoginForm() {
     const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
     if (error) { setError(errorMessage(error)); setLoading(false); return; }
     const { data } = await sb.rpc("my_access");
+    await refresh(); // garante que o painel já encontre a sessão carregada
     const next = params.get("next");
     router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : homeFor(data as Access));
   }

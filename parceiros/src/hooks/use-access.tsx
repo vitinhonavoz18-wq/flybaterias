@@ -10,13 +10,18 @@ export interface Access {
   stores: StoreAccess[];
   driver: { driver_id: string; store_id: string } | null;
 }
-interface Ctx { user: User | null; profile: { full_name: string; email: string } | null; access: Access | null; loading: boolean; refresh: () => Promise<void>; signOut: () => Promise<void> }
+interface Ctx { user: User | null; profile: { full_name: string; email: string } | null; access: Access | null; loading: boolean; refresh: (opts?: { silent?: boolean }) => Promise<void>; signOut: () => Promise<void> }
 const AccessCtx = React.createContext<Ctx>({ user: null, profile: null, access: null, loading: true, refresh: async () => {}, signOut: async () => {} });
 
 /** Quem está logado e quais permissões tem (lidas do BANCO, nunca de metadados editáveis). */
 export function AccessProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = React.useState<Omit<Ctx, "refresh" | "signOut">>({ user: null, profile: null, access: null, loading: true });
-  const refresh = React.useCallback(async () => {
+  const userIdRef = React.useRef<string | null>(null);
+  React.useEffect(() => { userIdRef.current = state.user?.id ?? null; }, [state.user]);
+  const refresh = React.useCallback(async (opts?: { silent?: boolean }) => {
+    // Marca "carregando" durante a troca de sessão: evita que um layout veja
+    // "ninguém logado" por um instante e redirecione para o login (condição de corrida).
+    if (!opts?.silent) setState((s) => ({ ...s, loading: true }));
     const sb = supabase();
     const { data: { user } } = await sb.auth.getUser();
     if (!user) { setState({ user: null, profile: null, access: null, loading: false }); return; }
@@ -26,7 +31,11 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refresh();
-    const { data: sub } = supabase().auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") refresh(); });
+    const { data: sub } = supabase().auth.onAuthStateChange((ev, session) => {
+      if (ev === "SIGNED_OUT") refresh();
+      // Só recarrega no login se o usuário mudou (o evento também dispara ao voltar para a aba)
+      if (ev === "SIGNED_IN" && session?.user?.id !== userIdRef.current) refresh();
+    });
     return () => sub.subscription.unsubscribe();
   }, [refresh]);
   const signOut = React.useCallback(async () => { await supabase().auth.signOut(); window.location.assign("/entrar"); }, []);

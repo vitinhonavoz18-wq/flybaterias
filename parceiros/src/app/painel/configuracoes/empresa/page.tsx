@@ -10,7 +10,7 @@ export default function Company() {
   return (
     <>
       <PageHeader title="Minha empresa" description="Dados cadastrais, endereço e localização da loja." />
-      <Card className="mb-6 p-5">{row.data ? <CompanyForm store={row.data} onSaved={() => { row.reload(); refresh(); }} /> : <Skeleton className="h-80" />}</Card>
+      <Card className="mb-6 p-5">{row.data ? <CompanyForm store={row.data} onSaved={() => { row.reload(); refresh({ silent: true }); }} /> : <Skeleton className="h-80" />}</Card>
       {row.data && <Card className="p-5"><h2 className="mb-4 font-bold">Documentos</h2><DocumentsForm storeId={row.data.id} /></Card>}
     </>
   );

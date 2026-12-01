@@ -72,3 +72,31 @@ Os testes rodam repetidamente sem recriar o banco (independentes entre si).
 Divergências encontradas e corrigidas pelos testes: (1) o banco permitia “instalação” em pedidos de “somente entrega” — agora servidor e interface são idênticos; (2) um ID de pagamento reaproveitado em outro pedido era ignorado em silêncio — agora é recusado.
 
 Divergência original e corrigida pelos testes: o banco permitia “instalação” em pedidos de “somente entrega”; agora a máquina de estados do servidor e os botões da interface são idênticos (teste dedicado).
+
+## Ambiente publicado (01/12/2026)
+
+`tests/e2e/live.mjs` contra https://parceiros.flybaterias.conectfly.com.br com contas de demonstração isoladas e pedidos marcados como SIMULAÇÃO (cancelados ao final, estoque devolvido):
+
+```
+✔ HTTPS, página inicial, CSS, imagens e fonte
+✔ Rotas privadas exigem login
+✔ Login com senha errada é recusado
+✔ Login do lojista → dashboard com dados reais
+✔ Sessão persiste após recarregar
+✔ Kanban de pedidos carrega
+✔ Catálogo, preços e estoque carregam
+✔ Disponibilidade, financeiro e notificações
+✔ Lojista NÃO acessa o admin
+✔ Logout
+✔ Login do Super Admin → painel administrativo
+✔ Admin: lojas, catálogo, margens, financeiro, monitor, central, configurações
+✔ Cadastro de lojista: formulário e validações
+✔ Responsividade mobile do painel (sem rolagem lateral)
+✔ Motor: menor preço elegível, aceite, intervalo de 20 min e isolamento
+✔ Motor: monitor registra motivos de desclassificação
+✔ API pública sem chave = 401; anônimo não lê tabelas
+✔ Sem erros 500 nem erros de JavaScript nas páginas
+```
+18/18 em rodadas repetidas. Falha encontrada e corrigida nesta etapa: condição de corrida que devolvia o usuário ao login logo após entrar (só aparecia em produção).
+
+Não validado automaticamente: envio real dos e-mails de confirmação/recuperação (depende da configuração de URLs no Supabase Auth), Realtime entre dois aparelhos simultâneos e upload de documentos/fotos no ambiente publicado.

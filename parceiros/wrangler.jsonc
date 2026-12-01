@@ -1,18 +1,20 @@
 {
   // FlyBaterias Parceiros — Worker independente do site comercial.
-  // Publicação: npm run cf:deploy (requer CLOUDFLARE_API_TOKEN e as variáveis do .env.example)
+  // Publicação: npm run cf:deploy (ver docs/DEPLOY.md)
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "flybaterias-parceiros",
   "main": "worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Arquivos estáticos servidos do KV (ver scripts/kv-assets.mjs e docs/DEPLOY.md)
+  "kv_namespaces": [{ "binding": "STATIC", "id": "b51034f5da4d4daa9d48514130076fe0" }],
+  "vars": { "NEXT_PUBLIC_APP_URL": "https://parceiros.flybaterias.conectfly.com.br" },
   "account_id": "ba1021373e6d860efc75b69190286dd0",
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
-  // Domínio sugerido (ativar quando aprovado): parceiros.flybaterias.conectfly.com.br
-  // "routes": [{ "pattern": "parceiros.conectfly.com.br", "custom_domain": true }],
+  // Domínio personalizado (certificado SSL automático). O endereço workers.dev continua ativo.
+  "routes": [{ "pattern": "parceiros.flybaterias.conectfly.com.br", "custom_domain": true }],
   // Processador do motor a cada minuto (complementa o pg_cron do Supabase)
   "triggers": { "crons": ["* * * * *"] }
 }

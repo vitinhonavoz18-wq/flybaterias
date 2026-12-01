@@ -23,9 +23,16 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data: { user } } = await supabase.auth.getUser();
+  // getClaims valida a assinatura do token localmente (chaves públicas do projeto) e só
+  // renova a sessão quando necessário — sem ida ao Supabase em toda navegação.
+  const { data, error } = await supabase.auth.getClaims();
+  const authed = Boolean(data?.claims?.sub);
+  // Falha temporária (rede, limite de requisições, 5xx) não expulsa o usuário:
+  // a proteção real está no banco (RLS) e nos layouts das áreas logadas.
+  const status = (error as { status?: number } | null)?.status ?? 0;
+  const transient = Boolean(error) && (status === 0 || status === 429 || status >= 500) && !/session|jwt|token/i.test(error?.message ?? "");
   const path = request.nextUrl.pathname;
-  if (!user && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
+  if (!authed && !transient && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
     const to = request.nextUrl.clone();
     to.pathname = "/entrar";
     to.searchParams.set("next", path);

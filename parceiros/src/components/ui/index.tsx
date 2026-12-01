@@ -161,7 +161,7 @@ export function Stat({ label, value, hint, icon: Icon, tone = "info", loading }:
         <p className="text-xs font-medium text-muted">{label}</p>
         {Icon && <span className={cn("grid size-8 place-items-center rounded-lg", toneCls[tone])}><Icon className="size-4" aria-hidden /></span>}
       </div>
-      {loading ? <Skeleton className="mt-3 h-7 w-24" /> : <p className="tabular mt-1.5 text-2xl font-bold tracking-tight">{value}</p>}
+      {loading ? <Skeleton className="mt-3 h-7 w-24" /> : <p className="tabular mt-1.5 break-words text-[clamp(1.05rem,1.6vw,1.5rem)] font-bold leading-tight tracking-tight">{value}</p>}
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </Card>
   );
