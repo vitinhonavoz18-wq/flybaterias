@@ -130,7 +130,8 @@ try {
     await login(admin, ADMIN);
     await admin.goto(BASE + "/admin/lojas/aguardando");
     await admin.getByRole("link", { name: STORE }).click();
-    storeId = admin.url().split("/").pop();
+    await admin.waitForURL(/\/admin\/lojas\/loja\/[0-9a-f-]{36}/, { timeout: 20000 });
+    storeId = admin.url().split("/").pop().split("?")[0];
     await admin.getByRole("button", { name: "Aprovar", exact: true }).first().click();
     await admin.getByRole("button", { name: "Confirmar" }).click();
     await admin.getByText("Status atualizado").waitFor({ timeout: 15000 });
@@ -208,7 +209,7 @@ try {
     await owner.getByText("Tempo para aceitar").waitFor();
     await owner.getByText(/R\$\s*250,00/).first().waitFor();
     const vals = await owner.getByTestId("offer-values").innerText();
-    assert(/Valor da venda[\s\S]*360,00/.test(vals) && /Comissão FlyBaterias[\s\S]*110,00/.test(vals) && /Você recebe[\s\S]*250,00/.test(vals), `valores do popup: ${vals.replace(/\s+/g, " ")}`);
+    assert(/Valor da venda[\s\S]*360,00/i.test(vals) && /Comissão FlyBaterias[\s\S]*110,00/i.test(vals) && /Você recebe[\s\S]*250,00/i.test(vals), `valores do popup: ${vals.replace(/\s+/g, " ")}`);
     assert(!(await owner.getByTestId("offer-popup").getByText("[DEMO] Cliente Jornada").count()), "nome do cliente exposto antes do aceite");
     const t0 = Date.now();
     await owner.getByRole("button", { name: "ACEITAR PEDIDO" }).click();
