@@ -75,6 +75,13 @@ for (const [rel, h] of Object.entries(history)) {
   if (now - h.t > KEEP_MS || (!existing.has(h.e[0]) && !entries.some((x) => x.key === h.e[0]))) { delete history[rel]; continue; }
   if (!manifest[rel]) { manifest[rel] = h.e; kept++; }
 }
+// Índice por caminho dos arquivos versionados (/_next/static): qualquer versão do Worker encontra
+// arquivos de outra versão durante a propagação do deploy (HTML novo + Worker antigo e vice-versa).
+const pathIdx = Object.entries(manifest).filter(([rel]) => rel.startsWith("/_next/static/")).map(([rel, e]) => ({ key: `p${rel}`, value: JSON.stringify(e) }));
+for (let i = 0; i < pathIdx.length; i += 1000) {
+  const r = await fetch(`${API}/bulk`, { method: "PUT", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(pathIdx.slice(i, i + 1000)) });
+  if (!r.ok) console.warn("Aviso: falha ao gravar índice por caminho.");
+}
 const hw = await fetch(`${API}/values/${HISTORY_KEY}`, { method: "PUT", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(history) });
 if (!hw.ok) console.warn("Aviso: não foi possível salvar o histórico de arquivos estáticos.");
 fs.writeFileSync(".open-next/kv-manifest.mjs", `// Gerado por scripts/kv-assets.mjs — não editar\nexport const assets = ${JSON.stringify(manifest)};\n`);

@@ -10,7 +10,7 @@ import handler from "./.open-next/worker.js";
 // @ts-expect-error — gerado no build (scripts/kv-assets.mjs)
 import { assets } from "./.open-next/kv-manifest.mjs";
 
-interface KV { get(key: string, type: "arrayBuffer"): Promise<ArrayBuffer | null> }
+interface KV { get(key: string, type: "arrayBuffer"): Promise<ArrayBuffer | null>; get<T = unknown>(key: string, type: "json"): Promise<T | null> }
 interface Env { STATIC: KV; CRON_SECRET?: string; NEXT_PUBLIC_APP_URL?: string; ASSETS?: { fetch(req: Request | URL | string, init?: RequestInit): Promise<Response> } }
 interface Ctx { waitUntil(p: Promise<unknown>): void; passThroughOnException?(): void }
 type Entry = [key: string, type: string, immutable: number, hash: string];
@@ -22,7 +22,12 @@ async function serveStatic(request: Request, env: Env, ctx: Ctx | null): Promise
   const path = decodeURIComponent(url.pathname);
   // Cache interno de páginas: acessível só pelo próprio Worker (ctx null = chamada interna via env.ASSETS)
   if (ctx && path.startsWith("/cdn-cgi/")) return null;
-  const entry = manifest[path];
+  let entry = manifest[path];
+  // Arquivo de outra versão (deploy em propagação): consulta o índice por caminho no KV
+  if (!entry && path.startsWith("/_next/static/")) {
+    const idx = await env.STATIC.get(`p${path}`, "json").catch(() => null) as typeof entry | null;
+    if (idx) entry = idx;
+  }
   if (!entry) return null;
   const [key, type, immutable, hash] = entry;
   const etag = `"${hash}"`;
