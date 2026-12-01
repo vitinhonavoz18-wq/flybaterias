@@ -42,6 +42,8 @@ export async function call(req: Request, action: string, payload: Record<string,
 }
 
 export async function parse<T extends z.ZodTypeAny>(req: Request, schema: T): Promise<{ ok: true; data: z.infer<T> } | { ok: false; res: NextResponse }> {
+  // Autenticação antes de qualquer validação: sem chave, nada sobre o formato esperado é revelado.
+  if (!apiKey(req)) return { ok: false, res: json({ error: "unauthorized", message: "Envie Authorization: Bearer <chave>." }, 401) };
   const len = Number(req.headers.get("content-length") ?? 0);
   if (len > 32_000) return { ok: false, res: json({ error: "payload_too_large" }, 413) };
   let body: unknown;

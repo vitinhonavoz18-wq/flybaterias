@@ -130,7 +130,9 @@ try {
     const a = await call("POST", "/leads", payload, { "idempotency-key": idem }); assert(a.status === 200 || a.status === 201, `status ${a.status} ${JSON.stringify(a.body)}`);
     const b = await call("POST", "/leads", payload, { "idempotency-key": idem });
     leadId = a.body.lead_id ?? a.body.id ?? a.body.data?.lead_id;
-    assert(JSON.stringify(a.body) === JSON.stringify(b.body), "repetição gerou resposta diferente");
+    const idB = b.body.lead_id ?? b.body.id ?? b.body.data?.lead_id;
+    assert(leadId && idB === leadId, "repetição gerou outro lead");
+    assert(b.body.idempotent_replay === true, "repetição não sinalizada como replay");
   });
   await test("C4. Orçamento", async () => {
     const r = await call("POST", "/quotes", { battery_id: bat.id, lead_id: leadId, city: "Salvador", neighborhood: "Pituba" }, { "idempotency-key": `quote-teste-${Date.now()}` });

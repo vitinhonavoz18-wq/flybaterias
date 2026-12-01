@@ -181,7 +181,7 @@ function Commercial() {
               </div>}
               <Field label="Buscar no catálogo universal"><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><Input value={battQ} onChange={(e) => setBattQ(e.target.value)} className="pl-9" placeholder="Modelo ou SKU" /></div></Field>
               <div className="grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">{batteries.data?.map((b) => <BatteryOption key={b.id} b={b} selected={f.battery_id === b.id} onPick={() => { set({ battery_id: b.id }); setAvail(null); }} />)}</div>
-              <div className="flex items-end gap-3">
+              <div className="flex flex-wrap items-end gap-3">
                 <Field label="Quantidade"><Input type="number" min={1} max={10} value={f.quantity} onChange={(e) => set({ quantity: Math.max(1, Math.min(10, Number(e.target.value) || 1)) })} className="w-24" /></Field>
                 <Button onClick={() => check()} loading={checking} disabled={!f.battery_id}><Calculator className="size-4" /> 5. Consultar fornecedores e preço</Button>
               </div>

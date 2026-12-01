@@ -29,12 +29,12 @@ export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) 
 }
 export function CardHeader({ title, description, action, className }: { title: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex items-start justify-between gap-3 border-b border-line px-5 py-4", className)}>
-      <div className="min-w-0">
+    <div className={cn("flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4", className)}>
+      <div className="min-w-0 flex-1 basis-48">
         <h2 className="font-bold leading-tight">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
-      {action}
+      {action && <div className="min-w-0 max-w-full">{action}</div>}
     </div>
   );
 }
@@ -158,8 +158,8 @@ export function Stat({ label, value, hint, icon: Icon, tone = "info", loading }:
   return (
     <Card className="p-4">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium text-muted">{label}</p>
-        {Icon && <span className={cn("grid size-8 place-items-center rounded-lg", toneCls[tone])}><Icon className="size-4" aria-hidden /></span>}
+        <p className="min-w-0 text-xs font-medium text-muted [overflow-wrap:anywhere]">{label}</p>
+        {Icon && <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", toneCls[tone])}><Icon className="size-4" aria-hidden /></span>}
       </div>
       {loading ? <Skeleton className="mt-3 h-7 w-24" /> : <p className="tabular mt-1.5 break-words text-[clamp(1.05rem,1.6vw,1.5rem)] font-bold leading-tight tracking-tight">{value}</p>}
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}

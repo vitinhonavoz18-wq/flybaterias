@@ -117,7 +117,9 @@ body {
 @layer components {
   .display { font-stretch: 112%; font-weight: 800; letter-spacing: -0.03em; line-height: 1; text-wrap: balance; }
   .eyebrow { font-stretch: 118%; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow-card); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow-card); min-width: 0; }
+  /* Itens de grade podem encolher: evita rolagem lateral em celulares pequenos (360 px) */
+  .grid > * { min-width: 0; }
   .skeleton {
     background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 37%, var(--surface-2) 63%);
     background-size: 200% 100%;
