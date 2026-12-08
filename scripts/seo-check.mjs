@@ -115,6 +115,8 @@ for (const loc of locs) {
   ok(`${tag} sem erros no console`, errors.length === 0, errors.slice(0, 2).join(" | "));
   titles.set(info.title, (titles.get(info.title) || 0) + 1);
   descs.set(info.desc, (descs.get(info.desc) || 0) + 1);
+  // JSON-LD: nós com o mesmo @id são o mesmo item (o Google os combina)
+  const nodes = [];
   for (const raw of info.jsonld) {
     let data;
     try {
@@ -125,12 +127,14 @@ for (const loc of locs) {
     }
     const items = Array.isArray(data) ? data : [data];
     ok(`${tag} JSON-LD válido (${items.map((i) => i["@type"]).join(", ")})`, items.every((i) => i["@context"] === "https://schema.org" && i["@type"]));
-    const biz = items.find((i) => i["@type"] === "AutoPartsStore");
-    if (biz) {
-      ok(`${tag} AutoPartsStore: nome, URL, logo, telefone, área atendida`, biz.name && biz.url === CANON + "/" && biz.logo && biz.telephone && biz.areaServed);
-      ok(`${tag} sem avaliações/nota (aggregateRating/review)`, !raw.includes("aggregateRating") && !raw.includes('"review"'));
-    }
+    nodes.push(...items);
   }
+  const byId = new Map();
+  for (const n of nodes.filter((i) => i["@type"] === "AutoPartsStore")) byId.set(n["@id"] || Math.random(), { ...(byId.get(n["@id"]) || {}), ...n });
+  for (const biz of byId.values()) {
+    ok(`${tag} AutoPartsStore: nome, URL, logo, telefone, área atendida`, biz.name && [CANON, CANON + "/"].includes(biz.url) && biz.logo && biz.telephone && biz.areaServed, JSON.stringify({ url: biz.url, tel: biz.telephone }));
+  }
+  if (info.jsonld.length) ok(`${tag} sem avaliações/nota (aggregateRating/review)`, !info.jsonld.some((r) => r.includes("aggregateRating") || r.includes('"review"')));
   for (const l of info.links) if (l.startsWith(BASE) || l.startsWith(CANON)) internal.add(l.replace(CANON, BASE).split("#")[0]);
   for (const i of info.imgs) if (i.startsWith(BASE)) internal.add(i);
   ok(`${tag} imagens carregadas sem erro`, info.brokenImgs.length === 0, info.brokenImgs.join(", "));

@@ -41,3 +41,11 @@ npm run build && npx serve out -l 4191   # em outro terminal
 node scripts/seo-check.mjs http://localhost:4191
 node scripts/seo-check.mjs https://flybaterias.conectfly.com.br   # site publicado
 ```
+
+## Publicação de 08/12/2026
+
+O site no ar foi gerado por outra sessão (topo com foto e bateria Moura 3D) cujo código não está no GitHub. Para não perder esse topo, a implementação de SEO foi aplicada **sobre a versão publicada** com `scripts/hotfix/apply-seo-live.py` (HTML e cargas RSC alterados de forma consistente) — versão `82df677b` no Cloudflare. Rollback: versão `32cfe048`.
+
+Diferenças em relação ao código deste repositório (resolvidas quando os códigos forem unificados):
+- H1 do site publicado: recebeu espaços corretos, mas o selo "Baterias automotivas em Salvador e região" ainda não faz parte do H1.
+- Dados estruturados: o telefone e o contato do WhatsApp entram num segundo bloco JSON-LD com o mesmo `@id` (o Google combina os dois); o bloco antigo ainda cita o Instagram não confirmado.
