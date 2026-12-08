@@ -20,7 +20,7 @@ export default function Journey() {
               A bateria certa para o seu carro está a uma conversa de distância.
             </h2>
           </div>
-          <a data-reveal href={whatsappUrl(messages.default)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="journey" className="btn btn-volt shrink-0 self-start md:self-auto">
+          <a data-reveal href={whatsappUrl(messages.default)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="journey" className="btn btn-whatsapp shrink-0 self-start md:self-auto">
             <WhatsAppIcon className="size-5" /> Começar agora
           </a>
         </div>

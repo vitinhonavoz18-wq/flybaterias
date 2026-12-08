@@ -70,9 +70,9 @@ export default function Hero() {
               data-track-location="hero"
               data-track-label="especialista"
               data-magnetic
-              className="btn btn-ghost w-full sm:w-auto"
+              className="btn btn-whatsapp w-full sm:w-auto"
             >
-              <WhatsAppIcon className="size-5 text-whatsapp" />
+              <WhatsAppIcon className="size-5" />
               Falar com um especialista
             </a>
           </div>

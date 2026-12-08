@@ -25,16 +25,13 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://flybaterias.conectfly.com.br").replace(/\/$/, ""),
 
   contact: {
-    /**
-     * PENDENTE: número real do WhatsApp, somente dígitos, com DDI + DDD.
-     * O número abaixo é o MESMO placeholder do mockup do Instagram.
-     */
-    whatsapp: "5571999999999",
-    /** PENDENTE: telefone para o botão "Ligar agora" (formato internacional). */
-    phone: "+5571999999999",
-    phoneDisplay: "(71) 99999-9999",
+    /** WhatsApp oficial (somente dígitos, com DDI + DDD). Todas as CTAs de contato usam este número. */
+    whatsapp: "5571992571158",
+    /** Telefone oficial (mesmo número do WhatsApp). */
+    phone: "+5571992571158",
+    phoneDisplay: "(71) 99257-1158",
     /** Enquanto `true`, o site avisa no console que os contatos são provisórios. */
-    isPlaceholder: true as boolean,
+    isPlaceholder: false as boolean,
     email: null as string | null, // PENDENTE
   },
 

@@ -64,7 +64,7 @@ export default function Header() {
             data-track="whatsapp_click"
             data-track-location="header"
             data-magnetic
-            className="btn btn-volt hidden !min-h-[44px] !px-5 text-[0.9rem] sm:inline-flex"
+            className="btn btn-whatsapp hidden !min-h-[44px] !px-5 text-[0.9rem] sm:inline-flex"
           >
             <WhatsAppIcon className="size-[18px]" />
             {activeCampaign ? `Garantir ${activeCampaign.discountPercent}% OFF` : "Pedir pelo WhatsApp"}
@@ -105,7 +105,7 @@ export default function Header() {
             rel="noopener"
             data-track="whatsapp_click"
             data-track-location="mobile_menu"
-            className="btn btn-volt mt-8 w-full"
+            className="btn btn-whatsapp mt-8 w-full"
           >
             <WhatsAppIcon className="size-5" /> Falar no WhatsApp
           </a>

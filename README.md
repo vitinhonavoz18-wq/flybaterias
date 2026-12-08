@@ -41,7 +41,7 @@ Base de aplicação validada (qual bateria serve em cada carro): implementar em 
 
 ## ⚠️ Pendências comerciais (antes de publicar)
 
-- [ ] **WhatsApp e telefone reais** em `site.ts` (hoje: `71 99999-9999`, placeholder do mockup) e mudar `isPlaceholder` para `false`
+- [x] **WhatsApp oficial:** (71) 99257-1158 — todas as CTAs de contato são verdes, com o ícone do WhatsApp (`btn-whatsapp`), e levam a este número.
 - [ ] Confirmar **marcas vendidas** (`catalog.ts` — hoje só Moura, citada no material do Instagram)
 - [ ] Confirmar se vende **baterias de moto** (linha desativada)
 - [ ] Confirmar **entrega / instalação no local / teste de bateria** (`site.ts → services`)
@@ -87,6 +87,9 @@ Configuração em **`src/config/campaigns.json`**: nome, % de desconto, início,
 - Clique no WhatsApp = **intenção**. Venda real deve ser importada depois (conversões offline do Google Ads / CRM).
 
 ## Publicação (produção)
+
+> ⚠️ **Atenção (08/12/2026):** a versão no ar foi gerada por outra sessão de trabalho (topo com foto de carros e bateria Moura M75LD em 3D) cujo código-fonte **ainda não está neste repositório**. A troca do WhatsApp e o padrão verde das CTAs foram aplicados sobre essa versão publicada. **Não publique a partir deste branch** até o código daquela sessão ser enviado ao GitHub e unificado, ou o topo novo será substituído pelo antigo.
+
 
 - **Site:** https://flybaterias.conectfly.com.br
 - **Infraestrutura:** Cloudflare Workers (Worker `flybaterias`, conta da Conectfly) com domínio personalizado. O certificado SSL é automático (`*.conectfly.com.br`).

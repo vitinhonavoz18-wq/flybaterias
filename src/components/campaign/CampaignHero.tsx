@@ -92,7 +92,7 @@ export default function CampaignHero({ campaign: c }: { campaign: Campaign }) {
               data-track-location="bf_hero"
               data-track-label="cta_30off"
               data-magnetic
-              className="btn btn-volt bf-cta w-full !min-h-[58px] !whitespace-normal py-3 text-center !text-[0.95rem] uppercase leading-tight tracking-[0.02em] sm:w-auto sm:!whitespace-nowrap sm:!text-[1rem]"
+              className="btn btn-whatsapp bf-cta w-full !min-h-[58px] !whitespace-normal py-3 text-center !text-[0.95rem] uppercase leading-tight tracking-[0.02em] sm:w-auto sm:!whitespace-nowrap sm:!text-[1rem]"
             >
               <WhatsAppIcon className="size-5" />
               {c.texts.ctaPrimary}

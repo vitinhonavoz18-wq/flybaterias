@@ -139,7 +139,7 @@ export default function ProductShowcase() {
               target="_blank"
               rel="noopener"
               onClick={() => (track("product_inquiry", { category: cat.id }), track("whatsapp_click", { cta_location: "showcase" }))}
-              className="btn btn-volt w-full sm:w-auto"
+              className="btn btn-whatsapp w-full sm:w-auto"
             >
               <WhatsAppIcon className="size-5" />
               {promo ? `${promo.texts.productCta} com ${promo.discountPercent}% OFF` : "Consultar preços"}

@@ -44,7 +44,7 @@ export default function FinalCta() {
             data-track="quote_request"
             data-track-location="final_cta"
             data-magnetic
-            className="btn btn-volt w-full !min-h-[60px] !px-8 !text-[1.05rem] sm:w-auto"
+            className="btn btn-whatsapp w-full !min-h-[60px] !px-8 !text-[1.05rem] sm:w-auto"
           >
             <WhatsAppIcon className="size-5" /> {c ? c.texts.finalCta : "Solicitar meu orçamento agora"}
           </a>

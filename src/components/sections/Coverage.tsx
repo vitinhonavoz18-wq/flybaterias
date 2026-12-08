@@ -123,7 +123,7 @@ export default function Coverage() {
                   autoComplete="postal-code"
                 />
               </div>
-              <button type="submit" className="btn btn-volt w-full !whitespace-normal text-center sm:w-auto sm:self-start">
+              <button type="submit" className="btn btn-whatsapp w-full !whitespace-normal text-center sm:w-auto sm:self-start">
                 <WhatsAppIcon className="size-5" /> Consultar atendimento na minha região
               </button>
             </div>

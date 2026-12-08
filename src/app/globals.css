@@ -167,9 +167,11 @@ body {
   .btn-royal:hover {
     background: var(--color-royal-2);
   }
+  /* Padrão oficial: toda CTA de contato é verde WhatsApp com o ícone do WhatsApp */
   .btn-whatsapp {
     background: var(--color-whatsapp);
     color: #04210f;
+    box-shadow: 0 12px 30px -12px rgb(37 211 102 / 0.7);
   }
   .btn-whatsapp:hover {
     background: #3be07a;
