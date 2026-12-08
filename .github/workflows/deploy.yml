@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # histórico completo: <lastmod> real no sitemap
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -52,6 +54,8 @@ jobs:
       url: https://flybaterias.conectfly.com.br
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # histórico completo: <lastmod> real no sitemap
       - uses: actions/setup-node@v4
         with:
           node-version: 22

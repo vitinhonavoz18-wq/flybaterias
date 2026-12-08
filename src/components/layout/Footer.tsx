@@ -25,7 +25,7 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Rodapé">
-            <h2 className="eyebrow text-white/50">Navegação</h2>
+            <p className="eyebrow text-white/50">Navegação</p>
             <ul className="mt-5 grid gap-3">
               {navLinks.map((l) => (
                 <li key={l.href}>
@@ -38,7 +38,7 @@ export default function Footer() {
           </nav>
 
           <div>
-            <h2 className="eyebrow text-white/50">Contato</h2>
+            <p className="eyebrow text-white/50">Contato</p>
             <ul className="mt-5 grid gap-4 text-white/80">
               <li>
                 <a href={whatsappUrl(messages.default)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="footer" className="inline-flex items-center gap-3 hover:text-volt">
@@ -58,7 +58,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="eyebrow text-white/50">Horários</h2>
+            <p className="eyebrow text-white/50">Horários</p>
             {site.hours.length > 0 ? (
               <ul className="mt-5 grid gap-2 text-white/80">
                 {site.hours.map((h) => (

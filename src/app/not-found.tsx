@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+
+export const metadata: Metadata = {
+  title: "Página não encontrada",
+  description: "A página procurada não existe no site da FlyBaterias.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: null },
+  openGraph: { title: "Página não encontrada | FlyBaterias", siteName: "FlyBaterias", locale: "pt_BR", type: "website" },
+};
 
 export default function NotFound() {
   return (

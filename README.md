@@ -50,6 +50,8 @@ Base de aplicação validada (qual bateria serve em cada carro): implementar em 
 - [ ] Perfil do **Instagram** (link)
 - [ ] **Fotos reais e autorizadas** dos produtos e logomarcas oficiais das marcas (`public/brands/`)
 - [ ] Avaliações reais (Google) para ativar a seção de prova social
+- [ ] **Perfil da Empresa no Google** (link em `site.social.googleBusiness`) e **Instagram confirmado** (`instagramVerified: true`)
+- [ ] Verificar o site no **Google Search Console** e enviar o sitemap (passo a passo em `docs/SEO.md`)
 - [ ] Revisão jurídica da Política de Privacidade e dos Termos de Uso
 
 ## Campanhas promocionais (Black Friday, Natal, Carnaval…)
@@ -64,6 +66,10 @@ Configuração em **`src/config/campaigns.json`**: nome, % de desconto, início,
 - Encerrar antes do prazo: `"enabled": false` + deploy.
 - Testar com relógio simulado: `scripts/wdev.sh "2026-11-28T12:00:00-03:00"` e `npm run test:campaign`.
 - Limite: o plano gratuito de Workers aceita 3 MB compactados; o site + 1 campanha ocupa ~2,6 MB. Mantenha **uma campanha por vez** no pacote.
+
+## SEO
+
+Veja `docs/SEO.md` (páginas indexáveis, robots.txt e bloco do Cloudflare, dados estruturados, Search Console). Teste: `node scripts/seo-check.mjs <url>`.
 
 ## Rastreamento (Google Ads / GA4 / Meta)
 

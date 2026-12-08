@@ -82,6 +82,8 @@ export const site = {
 
   social: {
     instagram: "https://www.instagram.com/flybaterias/", // PENDENTE: confirmar perfil
+    /** Só entra nos dados estruturados (sameAs) quando o perfil for confirmado como oficial. */
+    instagramVerified: false as boolean,
     facebook: null as string | null,
     googleBusiness: null as string | null, // link do Perfil da Empresa no Google
   },

@@ -11,7 +11,7 @@ export default function JsonLd() {
     name: site.name,
     slogan: site.slogan,
     description: site.description,
-    url: site.url,
+    url: `${site.url}/`,
     logo: `${site.url}/brand/flybaterias-logo.png`,
     image: `${site.url}/og-image.jpg`,
     areaServed: [
@@ -21,7 +21,17 @@ export default function JsonLd() {
     knowsAbout: ["Baterias automotivas", "Baterias EFB", "Baterias AGM", "Baterias Start-Stop"],
     brand: enabledBrands().map((b) => ({ "@type": "Brand", name: b.name })),
   };
-  if (!site.contact.isPlaceholder) business.telephone = site.contact.phone;
+  if (!site.contact.isPlaceholder) {
+    business.telephone = site.contact.phone;
+    business.contactPoint = {
+      "@type": "ContactPoint",
+      telephone: site.contact.phone,
+      contactType: "sales",
+      areaServed: "BR-BA",
+      availableLanguage: "pt-BR",
+      url: `https://wa.me/${site.contact.whatsapp}`,
+    };
+  }
   if (site.address) {
     business.address = {
       "@type": "PostalAddress",
@@ -33,7 +43,8 @@ export default function JsonLd() {
     };
     if (site.address.lat && site.address.lng) business.geo = { "@type": "GeoCoordinates", latitude: site.address.lat, longitude: site.address.lng };
   }
-  const sameAs = [site.social.instagram, site.social.facebook, site.social.googleBusiness].filter(Boolean);
+  // Somente perfis confirmados como oficiais
+  const sameAs = [site.social.instagramVerified ? site.social.instagram : null, site.social.facebook, site.social.googleBusiness].filter(Boolean);
   if (sameAs.length) business.sameAs = sameAs;
   if (site.paymentMethods.length) business.paymentAccepted = site.paymentMethods.join(", ");
 
@@ -42,7 +53,15 @@ export default function JsonLd() {
     "@type": "FAQPage",
     mainEntity: getFaq().map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
-  const website = { "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, inLanguage: "pt-BR" };
+  const website = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${site.url}/#site`,
+    name: site.name,
+    url: `${site.url}/`,
+    inLanguage: "pt-BR",
+    publisher: { "@id": `${site.url}/#empresa` },
+  };
 
   return (
     <script

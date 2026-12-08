@@ -4,8 +4,10 @@ import { site } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Termos de uso",
-  description: "Condições de uso do site da FlyBaterias.",
+  description: "Termos de uso do site da FlyBaterias: finalidade do site, informações técnicas sobre baterias, imagens, garantia e contato.",
   alternates: { canonical: "/termos-de-uso/" },
+  openGraph: { title: "Termos de uso | FlyBaterias", description: "Termos de uso do site da FlyBaterias: finalidade do site, informações técnicas sobre baterias, imagens, garantia e contato.", url: "/termos-de-uso/", type: "website", locale: "pt_BR", siteName: "FlyBaterias", images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "FlyBaterias — baterias automotivas em Salvador e região" }] },
+  twitter: { card: "summary_large_image", title: "Termos de uso | FlyBaterias", description: "Termos de uso do site da FlyBaterias: finalidade do site, informações técnicas sobre baterias, imagens, garantia e contato.", images: ["/og-image.jpg"] },
 };
 
 // ⚠️ Modelo inicial — recomenda-se revisão jurídica antes da publicação oficial.

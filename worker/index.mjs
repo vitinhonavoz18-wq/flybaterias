@@ -86,6 +86,12 @@ const worker = {
     }
     if (path.includes("..")) path = "/";
 
+    // Evita conteúdo duplicado: /index.html e /pagina/index.html → URL canônica com barra
+    if (path === "/index.html" || path.endsWith("/index.html")) {
+      url.pathname = path.slice(0, -"index.html".length);
+      return Response.redirect(url.toString(), 301);
+    }
+
     const lookup = path.endsWith("/") ? path + "index.html" : path;
     const entry = find(lookup);
     if (entry) {

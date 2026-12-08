@@ -27,28 +27,30 @@ export default function Hero() {
       <div className="container-fly grid min-h-[calc(100svh-var(--header-h))] items-center gap-10 pb-16 pt-8 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:pb-24">
         {/* ----- texto ----- */}
         <div className="relative z-10 max-w-2xl">
-          <p className="fade-up inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] py-1.5 pl-2 pr-4 text-[0.82rem] text-white/80" style={d(80)}>
-            <span className="grid size-6 place-items-center rounded-full bg-volt text-ink">
-              <MapPin className="size-3.5" strokeWidth={2.5} />
-            </span>
-            Baterias automotivas em <strong className="font-semibold text-white">{site.region.label}</strong>
-          </p>
-
-          <h1 id="hero-title" className="display mt-6 text-[clamp(2.6rem,9.6vw,3.6rem)] sm:text-[clamp(3.2rem,5.4vw,4.2rem)]">
-            <span className="line-mask">
-              <span style={d(120)}>Seu carro</span>
-            </span>
-            <span className="line-mask">
-              <span style={d(220)}>não pode parar.</span>
-            </span>
-            <span className="line-mask">
-              <span style={d(340)} className="text-volt">
-                Sua energia
+          {/* H1 = região + headline (texto idêntico ao visual; só a semântica mudou) */}
+          <h1 id="hero-title">
+            <span className="fade-up inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] py-1.5 pl-2 pr-4 text-[0.82rem] text-white/80" style={d(80)}>
+              <span className="grid size-6 place-items-center rounded-full bg-volt text-ink">
+                <MapPin className="size-3.5" strokeWidth={2.5} />
               </span>
-            </span>
-            <span className="line-mask">
-              <span style={d(440)} className="text-volt">
-                também não.
+              Baterias automotivas em <strong className="font-semibold text-white">{site.region.label}</strong>
+            </span>{" "}
+            <span className="display mt-6 block text-[clamp(2.6rem,9.6vw,3.6rem)] sm:text-[clamp(3.2rem,5.4vw,4.2rem)]">
+              <span className="line-mask">
+                <span style={d(120)}>Seu carro</span>
+              </span>{" "}
+              <span className="line-mask">
+                <span style={d(220)}>não pode parar.</span>
+              </span>{" "}
+              <span className="line-mask">
+                <span style={d(340)} className="text-volt">
+                  Sua energia
+                </span>
+              </span>{" "}
+              <span className="line-mask">
+                <span style={d(440)} className="text-volt">
+                  também não.
+                </span>
               </span>
             </span>
           </h1>

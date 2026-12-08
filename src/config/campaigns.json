@@ -3,7 +3,7 @@
   "campaigns": [
     {
       "id": "black-friday-2026",
-      "enabled": true,
+      "enabled": false,
       "name": "Black Friday FlyBaterias",
       "theme": "black",
       "discountPercent": 30,
@@ -37,7 +37,8 @@
         "replaceHero": true,
         "productBadges": true,
         "ogImage": "/og-black-friday.jpg"
-      }
+      },
+      "$status": "Encerrada em 30/11/2026 23h59 (America/Bahia). Mantida como modelo para próximas campanhas."
     }
   ]
 }
