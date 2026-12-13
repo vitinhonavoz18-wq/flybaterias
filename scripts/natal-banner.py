@@ -40,6 +40,9 @@ white = (a.min(-1) > 150)                                               # branco
 mask = np.zeros((H, W), bool)
 mask |= ((xx >= 548) & (xx <= 636) & (yy >= 384) & (yy <= 470)) & (sat_y | white | (lum > 90))
 mask |= ((xx >= 548) & (xx <= 586) & (yy >= 506) & (yy <= 568)) & (white | (lum > 120))
+# ponta da faixa amarela "Especial de Fim de Ano" (só tons amarelos: o gorro vermelho/branco fica)
+yellowish = (a[..., 0] > 90) & (a[..., 1] > 70) & (a[..., 2] < a[..., 1] * 0.75)
+mask |= ((xx >= 540) & (xx <= 600) & (yy >= 110) & (yy <= 262)) & yellowish
 mask = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
 
 
@@ -62,7 +65,7 @@ def fill(img, m):
     return est
 
 
-box = (520, 340, 680, 620)   # trabalha só na região (mais rápido)
+box = (500, 90, 680, 620)   # trabalha só na região (mais rápido)
 sub = a[box[1]:box[3], box[0]:box[2]]
 m = mask[box[1]:box[3], box[0]:box[2]]
 f = fill(sub, m)
