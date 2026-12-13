@@ -7,8 +7,9 @@ o painel cobria.
 
 Uso:
   python3 scripts/natal-scene.py assets-src/hero/natal/referencia-natal.webp /tmp/cena.png
-Depois exporte (ver commit): desktop 1672x562 e celular recorte (405,0,1465,562),
-em AVIF (q58) e WebP (q74) para public/hero/natal/.
+Depois rode a segunda etapa, que tira o embaçado, estende a cena com o reflexo
+no chão e exporta os arquivos do site:
+  python3 scripts/natal-scene-finish.py /tmp/cena.png public/hero/natal
 """
 import sys, numpy as np
 from PIL import Image, ImageFilter

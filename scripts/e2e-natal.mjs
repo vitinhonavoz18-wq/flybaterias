@@ -43,9 +43,26 @@ async function open(viewport, extra = {}) {
 const events = (page) => page.evaluate(() => (window.dataLayer || []).map((e) => e.event).filter(Boolean));
 const waText = (href) => new URL(href).searchParams.get("text") || "";
 
+/* ---------- 0. Topo em tela cheia: chamadas logo abaixo da primeira tela ---------- */
+for (const vp of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1024, height: 768 }]) {
+  const { ctx, page } = await open(vp);
+  const tag = `[${vp.width}×${vp.height}]`;
+  const m = await page.evaluate(() => {
+    const r = (q) => document.querySelector(q).getBoundingClientRect();
+    return { top: r(".xmas-top"), bar: r(".xmas-bar"), trust: r(".xmas-trust"), copy: r(".xmas-copy"), promo: r(".xmas-promo"), sw: document.documentElement.scrollWidth };
+  });
+  ok(`${tag} topo ocupa a tela inteira`, Math.abs(m.top.height - vp.height) <= 1, `${Math.round(m.top.height)}px`);
+  ok(`${tag} "Encontrar minha bateria" logo abaixo da primeira tela`, m.bar.top >= vp.height && m.bar.top <= vp.height + 60, `${Math.round(m.bar.top)}px`);
+  ok(`${tag} selos de confiança visíveis na primeira tela`, m.trust.bottom <= vp.height);
+  ok(`${tag} selo dos 5% não cobre o título`, m.promo.left >= m.copy.left + 200 && (await page.locator(".xmas-title-2").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; })) <= m.promo.left + m.promo.width * 0.15);
+  ok(`${tag} sem rolagem horizontal`, m.sw <= vp.width);
+  if (vp.width < 1600) ok(`${tag} assistente começa recolhido (não cobre a bateria)`, !(await page.locator("#assistente-painel").isVisible()));
+  await ctx.close();
+}
+
 /* ---------- 1. Desktop: topo, popup e assistente ---------- */
 {
-  const { ctx, page, errors } = await open({ width: 1440, height: 900 });
+  const { ctx, page, errors } = await open({ width: 1680, height: 1050 });
   ok("versão da campanha de Natal", (await page.getAttribute("html", "data-campaign")) === "natal-ano-novo-2026");
   const h1 = (await page.textContent("h1")).replace(/\s+/g, " ").trim();
   ok("H1 único com o título da campanha", (await page.locator("h1").count()) === 1 && /Especial de Fim de Ano.*Natal e Ano Novo/.test(h1), h1);
@@ -165,6 +182,9 @@ for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { wi
   ok(`${tag} assistente lateral NÃO aparece`, !(await page.locator(".assistant").isVisible()));
   const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   ok(`${tag} sem rolagem horizontal`, sw <= 0, `${sw}px`);
+  const mm = await page.evaluate(() => ({ top: document.querySelector(".xmas-top").getBoundingClientRect(), cta: document.querySelector(".xmas-cta").getBoundingClientRect(), trust: document.querySelector(".xmas-trust").getBoundingClientRect() }));
+  ok(`${tag} topo ocupa a primeira tela (acima da barra fixa)`, mm.top.bottom >= vp.height - 80 && mm.trust.bottom <= vp.height - 70, `${Math.round(mm.top.bottom)}px`);
+  ok(`${tag} chamadas logo abaixo da primeira tela`, mm.cta.top >= vp.height - 80 && mm.cta.top <= vp.height + 60, `${Math.round(mm.cta.top)}px`);
   ok(`${tag} versão de celular do cenário`, (await page.locator(".xmas-scene-img").evaluate((i) => i.currentSrc)).includes("cena-mobile"));
   const ctas = await page.locator(".xmas-cta").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
   ok(`${tag} botões grandes (≥ 48 px)`, ctas.every((h) => h >= 48), ctas.join(","));

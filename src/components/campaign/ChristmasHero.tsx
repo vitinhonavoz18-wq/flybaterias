@@ -112,13 +112,13 @@ export default function ChristmasHero({ campaign: c }: { campaign: Campaign }) {
         {/* ----- cenário + fogos + selo ----- */}
         <div className="xmas-stage">
           <picture>
-            <source media="(min-width: 1024px)" type="image/avif" srcSet="/hero/natal/cena-desktop.avif" />
-            <source media="(min-width: 1024px)" type="image/webp" srcSet="/hero/natal/cena-desktop.webp" />
-            <source type="image/avif" srcSet="/hero/natal/cena-mobile.avif" />
+            <source media="(min-width: 1024px)" type="image/avif" srcSet="/hero/natal/cena-desktop.avif" width={1372} height={762} />
+            <source media="(min-width: 1024px)" type="image/webp" srcSet="/hero/natal/cena-desktop.webp" width={1372} height={762} />
+            <source type="image/avif" srcSet="/hero/natal/cena-mobile.avif" width={1060} height={762} />
             <img
               src="/hero/natal/cena-mobile.webp"
               width={1060}
-              height={562}
+              height={762}
               alt="Carros e bateria Moura com laço de presente em frente à árvore de Natal iluminada, com a cidade ao fundo"
               fetchPriority="high"
               decoding="async"
@@ -129,14 +129,12 @@ export default function ChristmasHero({ campaign: c }: { campaign: Campaign }) {
           <span aria-hidden="true" className="xmas-shade" />
           <PromoBurst percent={c.discountPercent} />
         </div>
-      </div>
 
-      {/* ----- confiança + chamadas ----- */}
-      <div className="xmas-band">
+        {/* ----- selos de confiança (rodapé da primeira tela) ----- */}
         <ul className="xmas-trust">
           {trust.map(({ icon: Icon, title, text }) => (
             <li key={title}>
-              <Icon className="size-7 shrink-0 text-volt lg:size-8" strokeWidth={1.8} aria-hidden="true" />
+              <Icon className="size-6 shrink-0 text-volt sm:size-7 lg:size-8" strokeWidth={1.8} aria-hidden="true" />
               <span className="leading-tight">
                 <strong className="block font-semibold text-white">{title}</strong>
                 <span className="text-white/75">{text}</span>
@@ -144,6 +142,10 @@ export default function ChristmasHero({ campaign: c }: { campaign: Campaign }) {
             </li>
           ))}
         </ul>
+      </div>
+
+      {/* ----- chamadas: logo abaixo da primeira tela ----- */}
+      <div className="xmas-band">
 
         <div className="xmas-bar">
           <div className="hidden items-center gap-4 xl:flex">
