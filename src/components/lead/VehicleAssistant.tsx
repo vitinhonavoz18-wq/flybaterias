@@ -25,8 +25,9 @@ export default function VehicleAssistant() {
 
   useEffect(() => {
     dismissed.current = sessionStorage.getItem(KEY) === "closed";
-    // Notebooks menores: começa recolhido (botão) para não cobrir a bateria do topo
-    const roomy = window.innerWidth >= 1600 && window.innerHeight >= 860;
+    // Começa recolhido (botão) para não cobrir a bateria da arte; só abre sozinho
+    // em telas largas o bastante para o painel ficar ao lado do banner (máx. 1920 px)
+    const roomy = window.innerWidth >= 2240 && window.innerHeight >= 900;
     const hero = document.getElementById("inicio");
     let heroVisible = true;
     const io = hero
