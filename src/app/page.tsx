@@ -39,7 +39,7 @@ export default function Home() {
         <BrandMarquee />
         <SelectorSection />
 
-        <section id="baterias" aria-labelledby="vit-title" className="relative py-24 md:py-32">
+        <section id="baterias" aria-labelledby="vit-title" className="relative overflow-x-clip py-24 md:py-32">
           <div className="container-fly">
             <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
@@ -60,7 +60,7 @@ export default function Home() {
 
         <Battery3DSection />
 
-        <section id="tecnologias" aria-labelledby="tec-title" className="relative bg-ink py-24 md:py-32">
+        <section id="tecnologias" aria-labelledby="tec-title" className="relative overflow-x-clip bg-ink py-24 md:py-32">
           <div className="container-fly">
             <p data-reveal className="eyebrow text-volt">Tecnologias</p>
             <h2 id="tec-title" data-reveal style={delay(80)} className="display mb-14 mt-4 max-w-3xl text-[clamp(2.1rem,4.6vw,3.6rem)]">
