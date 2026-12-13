@@ -44,7 +44,22 @@ const events = (page) => page.evaluate(() => (window.dataLayer || []).map((e) =>
 const waText = (href) => new URL(href).searchParams.get("text") || "";
 
 /* ---------- 0. Topo em tela cheia: chamadas logo abaixo da primeira tela ---------- */
-for (const vp of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1024, height: 768 }]) {
+// cena (carros + bateria) exibida INTEIRA: sem object-fit cover, proporção original, dentro da tela
+async function sceneWhole(page, vw) {
+  return page.evaluate((vw) => {
+    const img = document.querySelector(".xmas-scene-img");
+    const r = img.getBoundingClientRect();
+    const top = document.querySelector(".xmas-top").getBoundingClientRect();
+    const fit = getComputedStyle(img).objectFit;
+    const ratio = r.width / r.height, natural = img.naturalWidth / img.naturalHeight;
+    return {
+      ok: fit !== "cover" && Math.abs(ratio - natural) < 0.01 && r.left >= -1 && r.right <= vw + 1 && r.bottom <= top.bottom + 1,
+      detail: `${Math.round(r.width)}×${Math.round(r.height)} fit=${fit} ratio=${ratio.toFixed(3)}/${natural.toFixed(3)}`,
+    };
+  }, vw);
+}
+
+for (const vp of [{ width: 1280, height: 720 }, { width: 1366, height: 657 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1024, height: 768 }]) {
   const { ctx, page } = await open(vp);
   const tag = `[${vp.width}×${vp.height}]`;
   const m = await page.evaluate(() => {
@@ -56,6 +71,8 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { 
   ok(`${tag} selos de confiança visíveis na primeira tela`, m.trust.bottom <= vp.height);
   ok(`${tag} selo dos 5% não cobre o título`, m.promo.left >= m.copy.left + 200 && (await page.locator(".xmas-title-2").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; })) <= m.promo.left + m.promo.width * 0.15);
   ok(`${tag} sem rolagem horizontal`, m.sw <= vp.width);
+  const sc = await sceneWhole(page, vp.width);
+  ok(`${tag} bateria e carros inteiros, sem corte nem distorção`, sc.ok, sc.detail);
   if (vp.width < 1600) ok(`${tag} assistente começa recolhido (não cobre a bateria)`, !(await page.locator("#assistente-painel").isVisible()));
   await ctx.close();
 }
@@ -175,6 +192,18 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { 
   await ctx.close();
 }
 
+/* ---------- 1b. Tablet ---------- */
+for (const vp of [{ width: 768, height: 1024 }, { width: 820, height: 1180 }]) {
+  const { ctx, page } = await open(vp, { isMobile: true, hasTouch: true });
+  const tag = `[${vp.width}px]`;
+  const sc = await sceneWhole(page, vp.width);
+  ok(`${tag} bateria e carros inteiros, sem corte nem distorção`, sc.ok, sc.detail);
+  ok(`${tag} assistente lateral NÃO aparece`, !(await page.locator(".assistant").isVisible()));
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  ok(`${tag} sem rolagem horizontal`, sw <= 0, `${sw}px`);
+  await ctx.close();
+}
+
 /* ---------- 2. Celular ---------- */
 for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 430, height: 932 }]) {
   const { ctx, page, errors } = await open(vp, { isMobile: true, hasTouch: true });
@@ -197,6 +226,8 @@ for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { wi
   const mm = await page.evaluate(() => ({ top: document.querySelector(".xmas-top").getBoundingClientRect(), cta: document.querySelector(".xmas-cta").getBoundingClientRect(), trust: document.querySelector(".xmas-trust").getBoundingClientRect() }));
   ok(`${tag} topo ocupa a primeira tela (acima da barra fixa)`, mm.top.bottom >= vp.height - 80 && mm.trust.bottom <= vp.height - 70, `${Math.round(mm.top.bottom)}px`);
   ok(`${tag} chamadas logo abaixo da primeira tela`, mm.cta.top >= vp.height - 80 && mm.cta.top <= vp.height + 60, `${Math.round(mm.cta.top)}px`);
+  const scm = await sceneWhole(page, vp.width);
+  ok(`${tag} bateria e carros inteiros, sem corte nem distorção`, scm.ok, scm.detail);
   ok(`${tag} versão de celular do cenário`, (await page.locator(".xmas-scene-img").evaluate((i) => i.currentSrc)).includes("cena-mobile"));
   const ctas = await page.locator(".xmas-cta").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
   ok(`${tag} botões grandes (≥ 48 px)`, ctas.every((h) => h >= 48), ctas.join(","));

@@ -933,18 +933,28 @@ body {
   flex: 1 0 auto;
   margin-top: -2rem;
   width: 100%;
-  /* cresce para ocupar a tela; a imagem fica ancorada embaixo e o céu sobe atrás do texto */
-  min-height: calc(100vw * 762 / 1060);
+  /* altura da cena inteira + faixa de céu para o selo dos 5% (o selo nunca cobre a bateria) */
+  /* (em celulares baixos a faixa encolhe para os selos caberem acima da barra fixa) */
+  min-height: calc(100vw * 660 / 900 + clamp(0px, 100svh - 710px, min(24vw, 130px)));
 }
+/* A cena é exibida INTEIRA, na proporção original (sem object-fit: cover):
+   a bateria e a logo Moura nunca são cortadas. Só as bordas que encostam no
+   fundo azul são esfumadas para a imagem se fundir ao céu. */
 .xmas-scene-img {
   position: absolute;
-  inset: 0;
+  left: 0;
+  bottom: 0;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 62% 100%;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 92%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 92%, transparent 100%);
+  height: auto;
+  aspect-ratio: 900 / 660;
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent 0%, #000 26%),
+    linear-gradient(90deg, transparent 0%, #000 9%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, transparent 0%, #000 26%),
+    linear-gradient(90deg, transparent 0%, #000 9%);
+  mask-composite: intersect;
 }
 .xmas-fireworks {
   position: absolute;
@@ -968,8 +978,8 @@ body {
   position: absolute;
   z-index: 4;
   right: 1%;
-  top: calc(-0.24 * 100vw * 562 / 1060);
-  width: min(42%, 300px);
+  top: calc(-1 * min(13vw, 92px));
+  width: min(42%, 250px);
   aspect-ratio: 1 / 0.92;
   pointer-events: none;
 }
@@ -1179,6 +1189,8 @@ body {
   }
   .xmas-stage {
     margin-top: -3rem;
+    /* no tablet o selo fica ao lado do título: não precisa da faixa extra de céu */
+    min-height: calc(100vw * 660 / 900);
   }
   .xmas-ctas {
     grid-template-columns: 1fr 1fr;
@@ -1211,9 +1223,15 @@ body {
     container-type: size;
     height: 100svh;
     min-height: 620px;
-    max-height: 1300px;
-    --u: min(1cqw, 1.7cqh);
-    --pad: max(4cqw, 32px);
+    --u: min(1cqw, 1.7cqh, 17px);
+    /* recuo do texto: 4% da tela; em telas muito largas o texto acompanha
+       uma coluna central de 1760 px (a cena continua encostada à direita) */
+    --pad: max(32px, 4cqw, (100cqw - 1760px) / 2 + 70px);
+    /* bloco de texto (~21,4u de altura) centralizado no espaço entre o cabeçalho
+       e os selos de confiança; o selo dos 5% acompanha a mesma linha do título */
+    --copy-top: calc(
+      var(--header-h) + max(4.5cqh, (100cqh - var(--header-h) - 130px - 21.4 * var(--u)) / 2 - 2 * var(--u))
+    );
   }
   .xmas-stage {
     position: absolute;
@@ -1221,21 +1239,31 @@ body {
     margin: 0;
     min-height: 0;
   }
+  /* Cena ancorada embaixo à direita, INTEIRA e proporcional: a largura é o
+     menor valor entre 80% do topo, o que cabe na altura e 1600 px (evita
+     ampliar demais). Assim a bateria fica em destaque sem ser cortada. */
   .xmas-scene-img {
-    object-position: 62% 30%;
-    -webkit-mask-image: none;
-    mask-image: none;
+    left: auto;
+    right: 0;
+    width: min(80cqw, calc((100cqh - 40px) * 1292 / 762), 1600px);
+    aspect-ratio: 1292 / 762;
+    -webkit-mask-image:
+      linear-gradient(180deg, transparent 0%, #000 18%),
+      linear-gradient(90deg, transparent 0%, #000 6%);
+    mask-image:
+      linear-gradient(180deg, transparent 0%, #000 18%),
+      linear-gradient(90deg, transparent 0%, #000 6%);
   }
   .xmas-shade {
     background:
-      linear-gradient(90deg, rgb(6 20 47 / 0.7) 0%, rgb(6 20 47 / 0.35) 24%, transparent 46%),
-      linear-gradient(180deg, rgb(6 20 47 / 0.6) 0%, transparent 18%),
-      linear-gradient(0deg, var(--color-abyss) 0%, transparent 14%);
+      linear-gradient(90deg, rgb(6 20 47 / 0.55) 0%, rgb(6 20 47 / 0.2) 26%, transparent 42%),
+      linear-gradient(180deg, rgb(6 20 47 / 0.5) 0%, transparent 16%),
+      linear-gradient(0deg, var(--color-abyss) 0%, transparent 10%);
   }
   .xmas-copy {
     position: absolute;
     left: var(--pad);
-    top: calc(var(--header-h) + 4.5cqh);
+    top: var(--copy-top);
     padding: 0;
     width: 44cqw;
   }
@@ -1255,7 +1283,7 @@ body {
   .xmas-promo {
     right: auto;
     left: calc(var(--pad) + 31 * var(--u));
-    top: calc(var(--header-h) + 1.5cqh);
+    top: max(calc(var(--copy-top) - 2.2 * var(--u)), calc(var(--header-h) + 0.5cqh));
     width: calc(19.5 * var(--u));
     max-width: none;
   }
@@ -1289,7 +1317,8 @@ body {
   .xmas-band {
     width: 100%;
     max-width: none;
-    padding: 1.6rem max(4vw, 32px) 2.2rem;
+    /* mesmo recuo do texto do topo */
+    padding: 1.6rem max(32px, 4vw, (100vw - 1760px) / 2 + 70px) 2.2rem;
   }
   .xmas-bar {
     flex-direction: row;

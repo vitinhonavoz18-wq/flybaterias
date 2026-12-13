@@ -112,13 +112,13 @@ export default function ChristmasHero({ campaign: c }: { campaign: Campaign }) {
         {/* ----- cenário + fogos + selo ----- */}
         <div className="xmas-stage">
           <picture>
-            <source media="(min-width: 1024px)" type="image/avif" srcSet="/hero/natal/cena-desktop.avif" width={1372} height={762} />
-            <source media="(min-width: 1024px)" type="image/webp" srcSet="/hero/natal/cena-desktop.webp" width={1372} height={762} />
-            <source type="image/avif" srcSet="/hero/natal/cena-mobile.avif" width={1060} height={762} />
+            <source media="(min-width: 1024px)" type="image/avif" srcSet="/hero/natal/cena-desktop.avif" width={1292} height={762} />
+            <source media="(min-width: 1024px)" type="image/webp" srcSet="/hero/natal/cena-desktop.webp" width={1292} height={762} />
+            <source type="image/avif" srcSet="/hero/natal/cena-mobile.avif" width={900} height={660} />
             <img
               src="/hero/natal/cena-mobile.webp"
-              width={1060}
-              height={762}
+              width={900}
+              height={660}
               alt="Carros e bateria Moura com laço de presente em frente à árvore de Natal iluminada, com a cidade ao fundo"
               fetchPriority="high"
               decoding="async"

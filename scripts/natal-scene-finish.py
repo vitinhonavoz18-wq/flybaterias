@@ -12,8 +12,8 @@ Segunda etapa do cenário de Natal (depois de scripts/natal-scene.py):
 Uso:
   python3 scripts/natal-scene.py  assets-src/hero/natal/referencia-natal.webp /tmp/plate.png
   python3 scripts/natal-scene-finish.py /tmp/plate.png public/hero/natal
-Gera cena-desktop (recorte x 300-1672, 1372x762) e cena-mobile
-(recorte x 405-1465, 1060x762) em AVIF e WebP.
+Gera cena-desktop (recorte x 380-1672, 1292x762) e cena-mobile
+(recorte x 690-1590 / y 40-700, 900x660) em AVIF e WebP.
 """
 import sys, os, numpy as np
 from PIL import Image, ImageFilter
@@ -74,7 +74,10 @@ img = img.filter(ImageFilter.UnsharpMask(radius=1.4, percent=55, threshold=2))
 
 # 5) exporta
 os.makedirs(OUTDIR, exist_ok=True)
-for name, box in [("cena-desktop", (300, 0, 1672, 762)), ("cena-mobile", (405, 0, 1465, 762))]:
+# Recortes SEM corte da bateria: a borda direita fica nos presentes (margem
+# natural à direita da bateria) e a imagem é exibida inteira no site (sem
+# object-fit: cover), só com as bordas esquerda/superior esfumadas no fundo.
+for name, box in [("cena-desktop", (380, 0, 1672, 762)), ("cena-mobile", (690, 40, 1590, 700))]:
     c = img.crop(box)
     c.save(os.path.join(OUTDIR, name + ".webp"), "WEBP", quality=76, method=6)
     c.save(os.path.join(OUTDIR, name + ".avif"), "AVIF", quality=60)
