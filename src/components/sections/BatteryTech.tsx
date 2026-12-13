@@ -164,7 +164,7 @@ export default function BatteryTech() {
             <AlertTriangle className="mt-0.5 size-5 shrink-0 text-volt" />
             Use sempre a tecnologia especificada pelo fabricante do veículo. Trocar uma tecnologia por outra sem validação técnica pode comprometer o funcionamento do carro.
           </p>
-          <a href={whatsappUrl(messages.tech(t.name))} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="tech" className="btn btn-whatsapp mt-6">
+          <a href={whatsappUrl(messages.tech(t.name))} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="tech" data-wa-context={`confirmar se meu veículo usa bateria ${t.name}`} className="btn btn-whatsapp mt-6">
             <WhatsAppIcon className="size-5" /> Descobrir a bateria ideal
           </a>
         </div>

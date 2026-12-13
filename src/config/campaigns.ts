@@ -19,7 +19,7 @@ export type Campaign = {
   id: string;
   enabled: boolean;
   name: string;
-  theme: "black" | "default";
+  theme: "black" | "natal" | "default";
   discountPercent: number;
   startsAt: string;
   endsAt: string;
@@ -43,6 +43,8 @@ export type Campaign = {
     productNote: string;
     seoTitle: string;
     seoDescription: string;
+    /** Trecho usado na mensagem do WhatsApp: "Gostaria de consultar a bateria compatível e <leadOffer>." */
+    leadOffer?: string;
   };
   whatsappMessage: string;
   rules: { promoBar: boolean; countdown: boolean; replaceHero: boolean; productBadges: boolean; ogImage?: string };

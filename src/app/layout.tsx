@@ -6,6 +6,7 @@ import { homeSeo } from "@/config/seo";
 import { ConsentDefaults, GtmNoScript, GtmScript } from "@/components/layout/TagManager";
 import ClientRuntime from "@/components/ClientRuntime";
 import CookieConsent from "@/components/layout/CookieConsent";
+import LeadDialog from "@/components/lead/LeadDialog";
 
 const c = activeCampaign;
 const title = homeSeo.title;
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       data-campaign={c?.id}
       data-campaign-theme={c?.theme}
+      data-promo-bar={c?.rules.promoBar ? "" : undefined}
     >
       <head>
         <ConsentDefaults />
@@ -61,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GtmNoScript />
         {children}
         <ClientRuntime />
+        <LeadDialog />
         <CookieConsent />
       </body>
     </html>

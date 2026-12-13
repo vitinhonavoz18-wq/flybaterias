@@ -308,6 +308,7 @@ export default function BatterySelector() {
                 href={whatsappUrl(message)}
                 target="_blank"
                 rel="noopener"
+                data-wa-direct=""
                 className="btn btn-whatsapp w-full sm:w-auto"
                 onClick={() => {
                   track("quote_request", { source: "selector" });

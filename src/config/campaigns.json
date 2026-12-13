@@ -39,6 +39,44 @@
         "ogImage": "/og-black-friday.jpg"
       },
       "$status": "Encerrada em 30/11/2026 23h59 (America/Bahia). Mantida como modelo para próximas campanhas."
+    },
+    {
+      "id": "natal-ano-novo-2026",
+      "enabled": true,
+      "name": "Natal e Ano Novo FlyBaterias",
+      "theme": "natal",
+      "discountPercent": 5,
+      "startsAt": "2026-12-13T00:00:00-03:00",
+      "endsAt": "2027-01-04T23:59:59-03:00",
+      "timeZone": "America/Bahia",
+      "texts": {
+        "bar": "NATAL E ANO NOVO — 5% DE DESCONTO EM TODAS AS BATERIAS",
+        "barShort": "NATAL E ANO NOVO · 5% OFF",
+        "eyebrow": "Especial de Fim de Ano",
+        "headline": "5% OFF",
+        "subheadline": "em todas as baterias",
+        "lead": "Com mais energia para ir ainda mais longe!",
+        "ctaPrimary": "Falar com um especialista",
+        "ctaSecondary": "Encontrar minha bateria",
+        "urgency": "Oferta especial de Natal e Ano Novo, por tempo limitado.",
+        "terms": "Promoção de Natal e Ano Novo válida até 04/01/2027 às 23h59 (horário de Salvador), para atendimentos em Salvador e região. Desconto de 5% sobre o valor das baterias. Condições confirmadas no atendimento pelo WhatsApp.",
+        "finalTitle": "Comece o ano com a energia certa.",
+        "finalLead": "5% de desconto em todas as baterias neste Natal e Ano Novo, com atendimento especializado da FlyBaterias em Salvador e região.",
+        "finalCta": "Garantir meus 5% de desconto",
+        "productCta": "Consultar oferta",
+        "badge": "Natal e Ano Novo",
+        "productNote": "Natal e Ano Novo: 5% de desconto em todas as baterias. Valores informados no atendimento.",
+        "seoTitle": "Natal e Ano Novo FlyBaterias: 5% de desconto em todas as baterias | Salvador",
+        "seoDescription": "Especial de Natal e Ano Novo FlyBaterias: 5% de desconto em todas as baterias automotivas. Atendimento especializado em Salvador e região. Fale pelo WhatsApp.",
+        "leadOffer": "aproveitar a promoção especial de 5% de desconto de Natal e Ano Novo"
+      },
+      "whatsappMessage": "Olá! Vim pelo site da FlyBaterias e quero aproveitar a promoção de Natal e Ano Novo com 5% de desconto. Gostaria de consultar uma bateria para meu veículo.",
+      "rules": {
+        "promoBar": false,
+        "countdown": false,
+        "replaceHero": true,
+        "productBadges": true
+      }
     }
   ]
 }

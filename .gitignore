@@ -11,3 +11,4 @@ test-results/
 .worker/
 .wrangler/
 out-campaigns/
+out-natal/

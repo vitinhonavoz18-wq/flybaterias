@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MapPin, Navigation } from "lucide-react";
 import { site } from "@/config/site";
-import { whatsappUrl, messages } from "@/lib/whatsapp";
+import { openLead } from "@/lib/lead";
 import { track } from "@/lib/analytics";
 import { WhatsAppIcon } from "@/components/ui/icons";
 
@@ -68,7 +68,6 @@ function SalvadorMap() {
 
 export default function Coverage() {
   const [place, setPlace] = useState("");
-  const href = whatsappUrl(messages.region(place.trim() || "(informar)"));
   return (
     <section id="atendimento" aria-labelledby="cov-title" className="relative overflow-hidden py-24 md:py-32">
       <div className="container-fly grid items-center gap-12 lg:grid-cols-2">
@@ -103,8 +102,8 @@ export default function Coverage() {
             onSubmit={(e) => {
               e.preventDefault();
               track("region_check");
-              track("whatsapp_click", { cta_location: "coverage" });
-              window.open(href, "_blank", "noopener");
+              // mesmo popup universal: identifica o veículo e leva o bairro na mensagem
+              openLead({ mode: "whatsapp", location: "coverage", context: place.trim() ? `atendimento no bairro/CEP ${place.trim()}` : "atendimento na minha região" });
             }}
           >
             <label htmlFor="cov-input" className="mb-2 block text-sm font-semibold">

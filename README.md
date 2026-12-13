@@ -67,6 +67,15 @@ Configuração em **`src/config/campaigns.json`**: nome, % de desconto, início,
 - Testar com relógio simulado: `scripts/wdev.sh "2026-11-28T12:00:00-03:00"` e `npm run test:campaign`.
 - Limite: o plano gratuito de Workers aceita 3 MB compactados; o site + 1 campanha ocupa ~2,6 MB. Mantenha **uma campanha por vez** no pacote.
 
+## Natal e Ano Novo 2026 (campanha atual) e popup universal do WhatsApp
+
+- **Campanha** `natal-ano-novo-2026` em `campaigns.json`: 5% em todas as baterias, de **13/12/2026 a 04/01/2027 23h59** (ajuste `startsAt`/`endsAt` se a data mudar). Fora do período o Worker volta sozinho ao site original.
+- **Topo de Natal** (`components/campaign/ChristmasHero.tsx`): cenário em imagem otimizada (`public/hero/natal/`, versões desktop e celular, gerado por `scripts/natal-scene.py` a partir da arte em `assets-src/hero/natal/`), carros e bateria **estáticos**, fogos de artifício em Canvas (`Fireworks.tsx`) e selo dos 5% com raios/brilho em CSS. Com "reduzir movimento" ativado, as animações param.
+- **Popup universal** (`components/lead/LeadDialog.tsx`): **todo link para wa.me abre o mesmo popup**, que pede marca, modelo, ano e combustível, mostra os dados para conferência e monta a mensagem (com a promoção ativa). Para um botão ir direto ao WhatsApp, use `data-wa-direct`. Para abrir o fluxo "Encontrar minha bateria": `data-lead-open="find"`. Interesse específico do botão: `data-wa-context="..."`. Lógica e mensagem: `src/lib/lead.ts`.
+- **Assistente Automotivo** (`components/lead/VehicleAssistant.tsx`): painel lateral só no desktop (≥ 1024 px), com os mesmos dados do popup. Abre sozinho em telas ≥ 1400×760; nas menores começa recolhido.
+- **Eventos novos:** `lead_popup_open` (abriu o popup), `lead_form_complete` (preencheu o veículo), `assistant_toggle`. O `whatsapp_click` agora é registrado **só quando o cliente realmente segue para o WhatsApp**.
+- **Testes:** `npm run build:natal && npm run test:natal` (66 verificações: topo, popup, mensagem, assistente, celular, teclado e movimento reduzido).
+
 ## SEO
 
 Veja `docs/SEO.md` (páginas indexáveis, robots.txt e bloco do Cloudflare, dados estruturados, Search Console). Teste: `node scripts/seo-check.mjs <url>`.

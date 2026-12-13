@@ -60,7 +60,7 @@ export default function Hero() {
           </p>
 
           <div className="fade-up mt-8 flex flex-col gap-3 sm:flex-row" style={d(660)}>
-            <a href="#seletor" data-magnetic className="btn btn-volt w-full sm:w-auto">
+            <a href="#seletor" data-lead-open="find" data-track-location="hero" data-magnetic className="btn btn-volt w-full sm:w-auto">
               <Bolt className="size-4" />
               Encontrar minha bateria
             </a>

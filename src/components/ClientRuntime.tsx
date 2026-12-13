@@ -47,6 +47,9 @@ export default function ClientRuntime() {
     const onClick = (ev: MouseEvent) => {
       const a = (ev.target as HTMLElement | null)?.closest<HTMLElement>("[data-track]");
       if (!a) return;
+      // Botão de WhatsApp que abriu o popup de identificação do veículo: o clique
+      // ainda NÃO é uma ida ao WhatsApp (o popup registra "lead_popup_open").
+      if (ev.defaultPrevented && a.dataset.track === "whatsapp_click") return;
       const event = a.dataset.track as TrackEvent;
       track(event, { cta_location: a.dataset.trackLocation, cta_label: a.dataset.trackLabel });
     };

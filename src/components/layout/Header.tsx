@@ -25,8 +25,13 @@ export default function Header() {
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onCloseMenu = () => setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("fly:close-menu", onCloseMenu);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("fly:close-menu", onCloseMenu);
+    };
   }, [open]);
 
   return (

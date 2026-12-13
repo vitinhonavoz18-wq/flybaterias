@@ -110,7 +110,9 @@ export default function ProductShowcase() {
                     href={whatsappUrl(messages.product(p.brand, p.model))}
                     target="_blank"
                     rel="noopener"
-                    onClick={() => (track("product_inquiry", { product: p.slug }), track("whatsapp_click", { cta_location: "product_card" }))}
+                    data-track-location="product_card"
+                    data-wa-context={`bateria ${p.brand} ${p.model}`}
+                    onClick={(e) => (track("product_inquiry", { product: p.slug }), !e.defaultPrevented && track("whatsapp_click", { cta_location: "product_card" }))}
                     className="btn btn-ghost !min-h-[40px] !px-4 text-sm"
                   >
                     {p.price ? (
@@ -138,8 +140,10 @@ export default function ProductShowcase() {
               href={whatsappUrl(messages.category(cat.name))}
               target="_blank"
               rel="noopener"
-              onClick={() => (track("product_inquiry", { category: cat.id }), track("whatsapp_click", { cta_location: "showcase" }))}
-              className="btn btn-whatsapp w-full sm:w-auto"
+              data-track-location="showcase"
+              data-wa-context={cat.name.toLowerCase()}
+              onClick={(e) => (track("product_inquiry", { category: cat.id }), !e.defaultPrevented && track("whatsapp_click", { cta_location: "showcase" }))}
+              className="btn btn-whatsapp w-full !whitespace-normal text-center sm:w-auto"
             >
               <WhatsAppIcon className="size-5" />
               {promo ? `${promo.texts.productCta} com ${promo.discountPercent}% OFF` : "Consultar preços"}

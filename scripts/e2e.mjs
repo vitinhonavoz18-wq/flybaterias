@@ -122,6 +122,23 @@ for (const w of [360, 390, 768, 1024, 1440, 2560]) {
   const dl = await page.evaluate(() => (window.dataLayer || []).map((e) => e.event).filter(Boolean));
   ok("interação 3D rastreada", dl.includes("battery_3d_interaction"));
 
+  // Popup universal do WhatsApp: os botões abrem a identificação do veículo
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.locator('header a[data-track-location="header"]').click();
+  const dlg = page.locator("dialog.lead-dialog");
+  ok("WhatsApp do cabeçalho abre o popup do veículo", await dlg.evaluate((d) => d.open));
+  await dlg.getByLabel("Marca do veículo").selectOption("Fiat");
+  await dlg.getByLabel("Modelo do veículo").selectOption("Argo");
+  await dlg.getByLabel("Ano do veículo").selectOption("2021");
+  await dlg.getByText("Flex", { exact: true }).click();
+  await dlg.getByRole("button", { name: /Conferir e continuar/ }).click();
+  const leadMsg = new URL(await dlg.getByRole("link", { name: /Continuar no WhatsApp/ }).getAttribute("href")).searchParams.get("text");
+  ok("mensagem do popup com o veículo", leadMsg.includes("Veículo: Fiat Argo") && leadMsg.includes("Ano: 2021") && leadMsg.includes("Combustível: Flex"));
+  await page.keyboard.press("Escape");
+  await page.locator('#inicio a[data-lead-open="find"]').click();
+  ok("'Encontrar minha bateria' abre o fluxo de identificação", (await dlg.locator("#lead-title").textContent()).includes("Encontre a bateria ideal"));
+  await page.keyboard.press("Escape");
+
   // FAQ
   const first = page.locator("#duvidas details").first();
   await first.locator("summary").click();

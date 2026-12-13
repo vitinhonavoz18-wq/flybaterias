@@ -2,7 +2,7 @@
   "name": "flybaterias-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Site oficial da FlyBaterias \u2014 baterias automotivas em Salvador e regi\u00e3o.",
+  "description": "Site oficial da FlyBaterias — baterias automotivas em Salvador e região.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -16,7 +16,9 @@
     "preview:cf": "npm run build:all && npm run build:worker && wrangler dev",
     "build:worker": "node scripts/build-worker.mjs",
     "build:all": "node scripts/build-all.mjs",
-    "test:campaign": "node scripts/e2e-campaign.mjs"
+    "test:campaign": "node scripts/e2e-campaign.mjs",
+    "build:natal": "NEXT_PUBLIC_CAMPAIGN=natal-ano-novo-2026 next build && rm -rf out-natal && mv out out-natal",
+    "test:natal": "node scripts/e2e-natal.mjs out-natal"
   },
   "dependencies": {
     "lucide-react": "^1.80.0",

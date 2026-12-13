@@ -25,6 +25,9 @@ export type TrackEvent =
   | "battery_3d_interaction"
   | "faq_open"
   | "campaign_view"
+  | "lead_popup_open"
+  | "lead_form_complete"
+  | "assistant_toggle"
   | "campaign_expired";
 
 type Params = Record<string, string | number | boolean | undefined>;

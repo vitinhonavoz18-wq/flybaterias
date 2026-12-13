@@ -3,6 +3,8 @@ import Footer from "@/components/layout/Footer";
 import ContactBar from "@/components/layout/ContactBar";
 import Hero from "@/components/sections/Hero";
 import CampaignHero from "@/components/campaign/CampaignHero";
+import ChristmasHero from "@/components/campaign/ChristmasHero";
+import VehicleAssistant from "@/components/lead/VehicleAssistant";
 import { activeCampaign } from "@/config/campaigns";
 import BrandMarquee from "@/components/sections/BrandMarquee";
 import SelectorSection from "@/components/sections/SelectorSection";
@@ -25,7 +27,15 @@ export default function Home() {
       <JsonLd />
       <Header />
       <main id="conteudo">
-        {activeCampaign?.rules.replaceHero ? <CampaignHero campaign={activeCampaign} /> : <Hero />}
+        {activeCampaign?.rules.replaceHero ? (
+          activeCampaign.theme === "natal" ? (
+            <ChristmasHero campaign={activeCampaign} />
+          ) : (
+            <CampaignHero campaign={activeCampaign} />
+          )
+        ) : (
+          <Hero />
+        )}
         <BrandMarquee />
         <SelectorSection />
 
@@ -88,6 +98,7 @@ export default function Home() {
       </main>
       <Footer />
       <ContactBar />
+      <VehicleAssistant />
     </>
   );
 }

@@ -97,7 +97,7 @@ export default function CampaignHero({ campaign: c }: { campaign: Campaign }) {
               <WhatsAppIcon className="size-5" />
               {c.texts.ctaPrimary}
             </a>
-            <a href="#seletor" data-magnetic className="btn btn-ghost w-full !min-h-[58px] !whitespace-normal text-center sm:w-auto sm:!whitespace-nowrap">
+            <a href="#seletor" data-lead-open="find" data-track-location="bf_hero" data-magnetic className="btn btn-ghost w-full !min-h-[58px] !whitespace-normal text-center sm:w-auto sm:!whitespace-nowrap">
               {c.texts.ctaSecondary}
             </a>
           </div>
