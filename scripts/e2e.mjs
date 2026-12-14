@@ -112,15 +112,22 @@ for (const w of [360, 390, 768, 1024, 1440, 2560]) {
   });
   ok("Three.js baixado só após o carregamento da página", timing.start >= timing.load, `load ${timing.load} ms, Three.js (${timing.kb} KB) em ${timing.start} ms`);
   ok("bateria 3D do topo ativa", (await page.locator("[data-hero-stage][data-3d=ready]").count()) === 1);
-  await page.locator("#b3d-title").scrollIntoViewIfNeeded();
-  await page.waitForSelector('canvas[aria-label^="Bateria 3D"].opacity-100', { timeout: 20000 }).catch(() => null);
-  ok("bateria 3D renderizada", (await page.locator('canvas[aria-label^="Bateria 3D"].opacity-100').count()) === 1);
-  await page.locator('canvas[aria-label^="Bateria 3D"]').hover();
+  // rotação 360° por arraste no topo + iluminação/inclinação acompanhando o cursor
+  const heroCanvas = page.locator("[data-hero-stage] canvas");
+  ok("canvas do topo com rolagem vertical preservada (touch-action: pan-y)", (await heroCanvas.evaluate((c) => c.style.touchAction)) === "pan-y");
+  const box3d = await heroCanvas.boundingBox();
+  // o canvas flutua (animação) → captura pela área, sem esperar "estabilidade"
+  const grab = async () => (await page.screenshot({ clip: box3d, animations: "disabled" })).toString("base64");
+  const shot1 = await grab();
+  await page.mouse.move(box3d.x + box3d.width / 2, box3d.y + box3d.height / 2);
   await page.mouse.down();
-  await page.mouse.move(900, 500, { steps: 8 });
+  await page.mouse.move(box3d.x + box3d.width / 2 + 220, box3d.y + box3d.height / 2, { steps: 10 });
   await page.mouse.up();
+  await page.waitForTimeout(300);
+  ok("arrastar gira a bateria", (await grab()) !== shot1);
   const dl = await page.evaluate(() => (window.dataLayer || []).map((e) => e.event).filter(Boolean));
   ok("interação 3D rastreada", dl.includes("battery_3d_interaction"));
+  ok("seções da jornada na ordem", (await page.$$eval("main > section", (ss) => ss.map((x) => x.id).filter(Boolean).join(","))) === "inicio,seletor,baterias,atendimento,duvidas");
 
   // Popup universal do WhatsApp: os botões abrem a identificação do veículo
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
@@ -169,6 +176,35 @@ for (const w of [360, 390, 768, 1024, 1440, 2560]) {
   const pii = await page.evaluate(() => JSON.stringify(window.dataLayer || []).includes("Pituba"));
   ok("bairro NÃO enviado à camada de rastreamento", !pii);
   ok("barra fixa visível no celular", await page.locator('a[data-track="whatsapp_click"][data-track-location="mobile_bar"]').isVisible());
+  await ctx.close();
+}
+
+// 3b. Toque no celular: arrastar na horizontal gira a bateria; na vertical, a página rola
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/?3d=force", { waitUntil: "networkidle" });
+  const cdp = await ctx.newCDPSession(page);
+  const swipe = async (x0, y0, x1, y1) => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y0 }] });
+    for (let k = 1; k <= 10; k++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + ((x1 - x0) * k) / 10, y: y0 + ((y1 - y0) * k) / 10 }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await swipe(200, 700, 200, 690); // primeiro toque inicia o carregamento do 3D
+  await page.waitForSelector("[data-hero-stage][data-3d=ready]", { timeout: 25000 }).catch(() => null);
+  ok("[celular] bateria 3D ativa", (await page.locator("[data-hero-stage][data-3d=ready]").count()) === 1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  const bx = await page.locator("[data-hero-stage] canvas").boundingBox();
+  const cy = Math.min(bx.y + bx.height / 2, 780);
+  await swipe(bx.x + bx.width * 0.25, cy, bx.x + bx.width * 0.8, cy + 4);
+  await page.waitForTimeout(300);
+  const ev = await page.evaluate(() => (window.dataLayer || []).map((e) => e.event).filter(Boolean));
+  ok("[celular] arrastar na horizontal gira a bateria", ev.includes("battery_3d_interaction"));
+  const y0 = await page.evaluate(() => window.scrollY);
+  await swipe(bx.x + bx.width / 2, cy, bx.x + bx.width / 2, cy - 300);
+  await page.waitForTimeout(600);
+  ok("[celular] gesto vertical sobre a bateria rola a página", (await page.evaluate(() => window.scrollY)) > y0 + 50);
   await ctx.close();
 }
 
