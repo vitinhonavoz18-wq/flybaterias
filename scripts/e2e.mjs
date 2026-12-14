@@ -190,7 +190,7 @@ for (const w of [360, 390, 768, 1024, 1440, 2560]) {
     for (let k = 1; k <= 10; k++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + ((x1 - x0) * k) / 10, y: y0 + ((y1 - y0) * k) / 10 }] });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
-  await swipe(200, 700, 200, 690); // primeiro toque inicia o carregamento do 3D
+  await swipe(200, 200, 200, 190); // primeiro toque (sobre o título) inicia o carregamento do 3D
   await page.waitForSelector("[data-hero-stage][data-3d=ready]", { timeout: 25000 }).catch(() => null);
   ok("[celular] bateria 3D ativa", (await page.locator("[data-hero-stage][data-3d=ready]").count()) === 1);
   await page.evaluate(() => window.scrollTo(0, 0));
