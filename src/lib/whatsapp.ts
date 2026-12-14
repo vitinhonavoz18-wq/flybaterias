@@ -13,11 +13,11 @@ export const phoneUrl = () => `tel:${site.contact.phone}`;
 const campaignMsg = activeCampaign?.whatsappMessage;
 
 export const messages = {
-  default: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e gostaria de atendimento.",
+  default: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e gostaria de solicitar um orçamento de bateria com entrega e instalação.",
   specialist: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e gostaria de falar com um especialista sobre baterias.",
-  quote: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e gostaria de solicitar um orçamento de bateria.",
-  urgent: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e preciso de uma bateria agora.",
-  campaign: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e gostaria de atendimento.",
+  quote: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e gostaria de solicitar um orçamento de bateria com entrega e instalação.",
+  urgent: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e preciso de uma bateria agora, com entrega e instalação no meu endereço.",
+  campaign: campaignMsg ?? "Olá! Vim pelo site da FlyBaterias e gostaria de solicitar um orçamento de bateria com entrega e instalação.",
   category: (name: string) =>
     activeCampaign
       ? `${activeCampaign.whatsappMessage}\n\nTenho interesse em: ${name.toLowerCase()}.`
@@ -29,7 +29,7 @@ export const messages = {
   tech: (tech: string) =>
     `Olá! Vim pelo site da FlyBaterias e gostaria de saber se meu veículo usa bateria ${tech}.`,
   region: (place: string) =>
-    `Olá! Vim pelo site da FlyBaterias e gostaria de saber como funciona o atendimento na minha região.\n\nBairro/CEP: ${place}`,
+    `Olá! Vim pelo site da FlyBaterias e gostaria de consultar a entrega e instalação de bateria no meu endereço.\n\nBairro/CEP: ${place}`,
 };
 
 export type VehicleQuery = {
@@ -52,6 +52,6 @@ export function vehicleMessage(v: VehicleQuery) {
     `Motorização: ${v.engine || "-"}`,
   ];
   if (v.startStop) lines.push(`Start-Stop: ${v.startStop}`);
-  lines.push(`Bairro: ${v.district || "-"}`, "", "Gostaria de saber as opções disponíveis e os valores.");
+  lines.push(`Bairro: ${v.district || "-"}`, "", "Gostaria de saber as opções disponíveis, os valores e a entrega e instalação no meu endereço.");
   return lines.join("\n");
 }

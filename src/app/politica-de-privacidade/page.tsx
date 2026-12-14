@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Política de privacidade",
   description: "Como a FlyBaterias trata dados pessoais e cookies no site, conforme a LGPD: dados coletados, finalidades, consentimento e seus direitos.",
   alternates: { canonical: "/politica-de-privacidade/" },
-  openGraph: { title: "Política de privacidade | FlyBaterias", description: "Como a FlyBaterias trata dados pessoais e cookies no site, conforme a LGPD: dados coletados, finalidades, consentimento e seus direitos.", url: "/politica-de-privacidade/", type: "website", locale: "pt_BR", siteName: "FlyBaterias", images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "FlyBaterias — baterias automotivas em Salvador e região" }] },
+  openGraph: { title: "Política de privacidade | FlyBaterias", description: "Como a FlyBaterias trata dados pessoais e cookies no site, conforme a LGPD: dados coletados, finalidades, consentimento e seus direitos.", url: "/politica-de-privacidade/", type: "website", locale: "pt_BR", siteName: "FlyBaterias", images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "FlyBaterias — baterias automotivas em Salvador e Região Metropolitana" }] },
   twitter: { card: "summary_large_image", title: "Política de privacidade | FlyBaterias", description: "Como a FlyBaterias trata dados pessoais e cookies no site, conforme a LGPD: dados coletados, finalidades, consentimento e seus direitos.", images: ["/og-image.jpg"] },
 };
 

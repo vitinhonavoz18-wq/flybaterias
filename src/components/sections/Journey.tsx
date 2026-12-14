@@ -5,7 +5,7 @@ const steps = [
   { n: "01", title: "Fale com a gente", text: "Entre em contato pelo WhatsApp." },
   { n: "02", title: "Informe seu veículo", text: "Envie modelo, ano e demais informações necessárias." },
   { n: "03", title: "Encontre a bateria certa", text: "Receba orientação sobre as opções disponíveis." },
-  { n: "04", title: "Combine seu atendimento", text: "Nossa equipe orienta você sobre a compra e os próximos passos." },
+  { n: "04", title: "Receba sua bateria instalada", text: "Combine a entrega e a instalação com nossa equipe pelo WhatsApp e volte a rodar com tranquilidade." },
 ];
 
 export default function Journey() {

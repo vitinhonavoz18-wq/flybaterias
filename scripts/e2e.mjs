@@ -162,7 +162,7 @@ for (const w of [360, 390, 768, 1024, 1440, 2560]) {
   const href = decodeURIComponent((await link.getAttribute("href")).split("text=")[1]);
   ok(
     "mensagem do seletor completa",
-    href.includes("Marca: Fiat") && href.includes("Modelo: Argo") && href.includes("Ano: 2021") && href.includes("Motorização: 1.3") && href.includes("Bairro: Pituba") && href.includes("Gostaria de saber as opções disponíveis e os valores."),
+    href.includes("Marca: Fiat") && href.includes("Modelo: Argo") && href.includes("Ano: 2021") && href.includes("Motorização: 1.3") && href.includes("Bairro: Pituba") && href.includes("Gostaria de saber as opções disponíveis, os valores e a entrega e instalação no meu endereço."),
   );
   const ev = await page.evaluate(() => (window.dataLayer || []).map((e) => e.event).filter(Boolean));
   ok("eventos do seletor (início e conclusão)", ev.includes("selector_start") && ev.includes("selector_complete"), ev.join(","));

@@ -1,4 +1,4 @@
-import { Clock, MapPin, ShieldCheck } from "lucide-react";
+import { Clock, ShieldCheck, Truck } from "lucide-react";
 import type { Campaign } from "@/config/campaigns";
 import HeroBattery3D from "@/components/three/HeroBattery3D";
 import { WhatsAppIcon, Bolt } from "@/components/ui/icons";
@@ -116,10 +116,10 @@ export default function CampaignHero({ campaign: c }: { campaign: Campaign }) {
               <Clock className="size-4" /> {c.texts.urgency}
             </li>
             <li className="flex items-center gap-2">
-              <MapPin className="size-4 text-volt" /> Salvador e região
+              <Truck className="size-4 text-volt" /> Entrega e instalação em Salvador e RMS
             </li>
             <li className="flex items-center gap-2">
-              <ShieldCheck className="size-4 text-volt" /> Garantia conforme o fabricante
+              <ShieldCheck className="size-4 text-volt" /> Garantia de fábrica
             </li>
           </ul>
         </div>

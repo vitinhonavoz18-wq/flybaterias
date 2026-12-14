@@ -8,10 +8,10 @@ const c = activeCampaign;
 
 /** Página inicial (as demais páginas definem title/description no próprio arquivo). */
 export const homeSeo = {
-  title: c?.texts.seoTitle ?? "Baterias Automotivas em Salvador | FlyBaterias",
+  title: c?.texts.seoTitle ?? "Baterias Automotivas em Salvador com Entrega e Instalação | FlyBaterias",
   description:
     c?.texts.seoDescription ??
-    "Encontre a bateria ideal para seu carro na FlyBaterias: baterias automotivas em Salvador e região, atendimento especializado e orçamento rápido pelo WhatsApp.",
+    "Baterias automotivas em Salvador e Região Metropolitana com entrega e instalação. Troca de bateria no local e orçamento rápido pelo WhatsApp.",
 };
 
 /**

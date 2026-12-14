@@ -79,10 +79,10 @@ export default function Coverage() {
         <div className="order-1 min-w-0 lg:order-2">
           <p data-reveal className="eyebrow text-volt">Atendimento regional</p>
           <h2 id="cov-title" data-reveal style={{ ["--delay" as string]: "80ms" }} className="display mt-4 text-[clamp(2.1rem,4.6vw,3.6rem)]">
-            Onde você estiver, conte com a FlyBaterias.
+            Sua bateria entregue e instalada onde você estiver.
           </h2>
           <p data-reveal style={{ ["--delay" as string]: "160ms" }} className="lead mt-5 max-w-lg">
-            Precisando de uma bateria em Salvador ou região? Informe sua localização e nossa equipe orientará você sobre as opções de atendimento disponíveis.
+            Está em casa, no trabalho ou ficou sem bateria? A FlyBaterias realiza entrega e instalação em Salvador e Região Metropolitana. Informe sua localização e consulte a disponibilidade para seu endereço.
           </p>
 
           {site.region.confirmedAreas.length > 0 && (
@@ -103,7 +103,7 @@ export default function Coverage() {
               e.preventDefault();
               track("region_check");
               // mesmo popup universal: identifica o veículo e leva o bairro na mensagem
-              openLead({ mode: "whatsapp", location: "coverage", context: place.trim() ? `atendimento no bairro/CEP ${place.trim()}` : "atendimento na minha região" });
+              openLead({ mode: "whatsapp", location: "coverage", context: place.trim() ? `entrega e instalação no bairro/CEP ${place.trim()}` : "entrega e instalação no meu endereço" });
             }}
           >
             <label htmlFor="cov-input" className="mb-2 block text-sm font-semibold">
@@ -123,7 +123,7 @@ export default function Coverage() {
                 />
               </div>
               <button type="submit" className="btn btn-whatsapp w-full !whitespace-normal text-center sm:w-auto sm:self-start">
-                <WhatsAppIcon className="size-5" /> Consultar atendimento na minha região
+                <WhatsAppIcon className="size-5" /> Consultar entrega e instalação
               </button>
             </div>
             <p className="mt-3 flex items-center gap-2 text-[0.82rem] text-steel">

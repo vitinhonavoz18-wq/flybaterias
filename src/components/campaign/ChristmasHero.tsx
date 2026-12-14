@@ -1,4 +1,4 @@
-import { Gift, MapPin, MessageCircle, Search, ShieldCheck, CarFront } from "lucide-react";
+import { Gift, MessageCircle, Search, ShieldCheck, CarFront, Truck } from "lucide-react";
 import type { Campaign } from "@/config/campaigns";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { whatsappUrl, messages } from "@/lib/whatsapp";
@@ -20,9 +20,9 @@ const ART = "/hero/natal";
  */
 export default function ChristmasHero({ campaign: c }: { campaign: Campaign }) {
   const trust = [
-    { icon: ShieldCheck, title: "Garantia", text: "conforme o fabricante" },
-    { icon: MapPin, title: "Atendimento", text: `em ${site.region.label}` },
-    { icon: MessageCircle, title: "Atendimento rápido", text: "pelo WhatsApp" },
+    { icon: ShieldCheck, title: "Garantia", text: "de fábrica" },
+    { icon: Truck, title: "Entrega e instalação", text: `em ${site.region.short}` },
+    { icon: MessageCircle, title: "Atendimento especializado", text: "pelo WhatsApp" },
   ];
 
   return (

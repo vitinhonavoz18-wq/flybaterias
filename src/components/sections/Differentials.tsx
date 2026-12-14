@@ -9,8 +9,12 @@ export default function Differentials() {
     { icon: BadgeCheck, title: "Produtos de qualidade", text: "Trabalhamos com baterias de marcas reconhecidas no mercado automotivo." },
     { icon: ShieldCheck, title: "Garantia conforme o fabricante", text: "Você recebe as condições de garantia de cada opção antes de decidir." },
     { icon: MessageCircle, title: "Praticidade no atendimento", text: "Tudo pelo WhatsApp: consulta, orçamento e combinação do atendimento." },
-    ...(site.services.delivery ? [{ icon: Truck, title: "Entrega", text: "Levamos a bateria até você, conforme a região." }] : []),
-    ...(site.services.onSiteInstallation ? [{ icon: Wrench, title: "Instalação no local", text: "Troca feita por quem entende, onde você estiver." }] : []),
+    ...(site.services.delivery && site.services.onSiteInstallation
+      ? [{ icon: Truck, title: "Entrega e instalação onde você estiver", text: "Receba sua bateria e conte com instalação especializada em Salvador e Região Metropolitana, sem precisar se deslocar." }]
+      : [
+          ...(site.services.delivery ? [{ icon: Truck, title: "Entrega", text: "Levamos a bateria até você, conforme a região." }] : []),
+          ...(site.services.onSiteInstallation ? [{ icon: Wrench, title: "Instalação no local", text: "Troca feita por quem entende, onde você estiver." }] : []),
+        ]),
   ];
 
   return (

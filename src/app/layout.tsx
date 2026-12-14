@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title,
     description: homeSeo.description,
-    images: [{ url: ogImage, width: 1200, height: 630, type: "image/jpeg", alt: c ? c.name : "FlyBaterias — baterias automotivas em Salvador e região" }],
+    images: [{ url: ogImage, width: 1200, height: 630, type: "image/jpeg", alt: c ? c.name : "FlyBaterias — baterias automotivas em Salvador e Região Metropolitana" }],
   },
   twitter: { card: "summary_large_image", title, description: homeSeo.description, images: [ogImage] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },

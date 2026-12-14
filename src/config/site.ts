@@ -19,7 +19,7 @@ export const site = {
   cnpj: null as string | null, // PENDENTE
   slogan: "Energia que acompanha você.",
   description:
-    "Baterias automotivas em Salvador e região. Atendimento especializado pelo WhatsApp para encontrar a bateria certa para o seu veículo.",
+    "Baterias automotivas em Salvador e Região Metropolitana, com entrega e instalação. Atendimento especializado pelo WhatsApp para encontrar a bateria certa para o seu veículo.",
 
   /** Endereço oficial do site. Defina NEXT_PUBLIC_SITE_URL no ambiente de produção. */
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://flybaterias.conectfly.com.br").replace(/\/$/, ""),
@@ -49,7 +49,9 @@ export const site = {
   region: {
     city: "Salvador",
     state: "BA",
-    label: "Salvador e região",
+    label: "Salvador e Região Metropolitana",
+    /** Forma curta para espaços pequenos (selos, botões). */
+    short: "Salvador e RMS",
     /**
      * PENDENTE: bairros/municípios com atendimento CONFIRMADO.
      * Enquanto vazio, o site não lista locais — apenas convida o
@@ -69,8 +71,8 @@ export const site = {
    * Quando `true`, aparecem automaticamente em diferenciais, FAQ e SEO.
    */
   services: {
-    delivery: false as boolean, // PENDENTE: "Entrega" (citado no mockup do Instagram)
-    onSiteInstallation: false as boolean, // PENDENTE: "Troca/instalação no local"
+    delivery: true as boolean, // Confirmado: entrega em Salvador e RMS
+    onSiteInstallation: true as boolean, // Confirmado: instalação em Salvador e RMS
     batteryTest: false as boolean, // PENDENTE: "Teste gratuito de bateria"
   },
 

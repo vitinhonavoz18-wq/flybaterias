@@ -52,11 +52,13 @@ export function getFaq(): FaqItem[] {
           : "As formas de pagamento disponíveis são informadas no atendimento pelo WhatsApp, junto com o orçamento da sua bateria.",
     },
     {
-      q: "Vocês realizam entrega e instalação?",
+      q: "Vocês realizam entrega e instalação de baterias?",
       a:
-        serviceList.length > 0
-          ? `Sim, oferecemos ${list(serviceList)} conforme a região e a disponibilidade. Consulte pelo WhatsApp as condições para o seu endereço.`
-          : "Fale com a nossa equipe pelo WhatsApp e informe sua localização: vamos orientar você sobre as opções de atendimento disponíveis para o seu caso.",
+        s.delivery && s.onSiteInstallation
+          ? "Sim! A FlyBaterias realiza entrega e instalação de baterias automotivas em Salvador e Região Metropolitana. Entre em contato pelo WhatsApp para consultar disponibilidade, prazo e condições de atendimento no seu endereço."
+          : serviceList.length > 0
+            ? `Sim, oferecemos ${list(serviceList)} conforme a região e a disponibilidade. Consulte pelo WhatsApp as condições para o seu endereço.`
+            : "Fale com a nossa equipe pelo WhatsApp e informe sua localização: vamos orientar você sobre as opções de atendimento disponíveis para o seu caso.",
     },
   ];
 }

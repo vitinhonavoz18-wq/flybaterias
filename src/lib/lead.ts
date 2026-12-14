@@ -56,9 +56,9 @@ export function validateLead(d: LeadDraft): LeadErrors {
 /** Trecho da promoção ativa para a mensagem (vazio fora de campanha). */
 function offerSentence() {
   const c = activeCampaign;
-  if (!c) return "Gostaria de consultar a bateria compatível e os valores.";
+  if (!c) return "Gostaria de consultar a bateria compatível, os valores e a entrega e instalação no meu endereço.";
   const offer = c.texts.leadOffer ?? `aproveitar a promoção ${c.name} com ${c.discountPercent}% de desconto`;
-  return `Gostaria de consultar a bateria compatível e ${offer}.`;
+  return `Gostaria de consultar a bateria compatível, a entrega e instalação no meu endereço e ${offer}.`;
 }
 
 /** Mensagem estruturada enviada ao WhatsApp oficial. */

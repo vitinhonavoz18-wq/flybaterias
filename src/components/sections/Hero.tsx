@@ -1,4 +1,4 @@
-import { MapPin, ShieldCheck, MessageCircle, Wrench } from "lucide-react";
+import { MapPin, ShieldCheck, MessageCircle, Truck } from "lucide-react";
 import { CarSilhouette } from "./CarSilhouette";
 import HeroBattery3D from "@/components/three/HeroBattery3D";
 import { WhatsAppIcon, Bolt } from "@/components/ui/icons";
@@ -9,9 +9,9 @@ const d = (ms: number) => ({ ["--delay" as string]: `${ms}ms` });
 
 export default function Hero() {
   const trust = [
-    { icon: Wrench, text: "Orientação especializada" },
-    { icon: ShieldCheck, text: "Garantia conforme o fabricante" },
-    { icon: MessageCircle, text: "Atendimento rápido pelo WhatsApp" },
+    { icon: ShieldCheck, text: "Garantia de fábrica" },
+    { icon: Truck, text: `Entrega e instalação em ${site.region.short}` },
+    { icon: MessageCircle, text: "Atendimento especializado pelo WhatsApp" },
   ];
 
   return (
@@ -56,7 +56,7 @@ export default function Hero() {
           </h1>
 
           <p className="lead fade-up mt-6 max-w-xl text-[1.08rem] md:text-[1.15rem]" style={d(560)}>
-            Encontre a bateria ideal para seu veículo com atendimento especializado, qualidade e praticidade em Salvador e região.
+            Encontre a bateria ideal para seu veículo com atendimento especializado, entrega e instalação em Salvador e Região Metropolitana.
           </p>
 
           <div className="fade-up mt-8 flex flex-col gap-3 sm:flex-row" style={d(660)}>

@@ -34,7 +34,7 @@ export default function FinalCta() {
           )}
         </h2>
         <p data-reveal style={{ ["--delay" as string]: "120ms" }} className="lead mx-auto mt-6 max-w-xl">
-          {c ? c.texts.finalLead : "Encontre a bateria ideal para seu veículo e conte com o atendimento da FlyBaterias em Salvador e região."}
+          {c ? c.texts.finalLead : "Encontre a bateria ideal para seu veículo e conte com entrega e instalação da FlyBaterias em Salvador e Região Metropolitana."}
         </p>
         <div data-reveal style={{ ["--delay" as string]: "220ms" }} className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a

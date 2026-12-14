@@ -16,9 +16,10 @@ export default function JsonLd() {
     image: `${site.url}/og-image.jpg`,
     areaServed: [
       { "@type": "City", name: "Salvador", containedInPlace: { "@type": "State", name: "Bahia" } },
+      { "@type": "AdministrativeArea", name: "Região Metropolitana de Salvador" },
       ...site.region.confirmedAreas.map((a) => ({ "@type": "Place", name: a })),
     ],
-    knowsAbout: ["Baterias automotivas", "Baterias EFB", "Baterias AGM", "Baterias Start-Stop"],
+    knowsAbout: ["Baterias automotivas", "Entrega e instalação de baterias", "Troca de bateria automotiva no local", "Baterias EFB", "Baterias AGM", "Baterias Start-Stop"],
     brand: enabledBrands().map((b) => ({ "@type": "Brand", name: b.name })),
   };
   if (!site.contact.isPlaceholder) {
