@@ -138,21 +138,10 @@ export default function CampaignHero({ campaign: c }: { campaign: Campaign }) {
             </picture>
             {/* piso refletivo e brilho */}
             <div className="absolute inset-x-[-20%] bottom-[11%] h-px bg-gradient-to-r from-transparent via-volt/50 to-transparent" />
-            <div className="absolute bottom-[5%] left-[42%] h-[26%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,208,0,0.45),rgba(255,208,0,0))] blur-xl" />
-            {/* bateria principal (mesma geometria do topo original → troca 3D sem salto) */}
-            <picture>
-              <source srcSet="/renders/battery-hero.avif" type="image/avif" />
-              <img
-                src="/renders/battery-hero.webp"
-                width={868}
-                height={666}
-                alt=""
-                fetchPriority="high"
-                className="hero-battery absolute bottom-[4%] left-[42%] w-[68%] -translate-x-1/2 drop-shadow-[0_40px_60px_rgba(0,0,0,0.7)]"
-              />
-            </picture>
+            <div className="absolute bottom-[5%] left-1/2 h-[26%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,208,0,0.45),rgba(255,208,0,0))] blur-xl" />
+            {/* bateria principal: imagem estática + 3D interativo (mesmo componente do topo original) */}
             <HeroBattery3D />
-            <svg className="absolute bottom-[1%] left-[42%] w-[80%] -translate-x-1/2" viewBox="0 0 400 60" fill="none">
+            <svg className="absolute bottom-[1%] left-1/2 w-[80%] -translate-x-1/2" viewBox="0 0 400 60" fill="none">
               <ellipse cx="200" cy="30" rx="196" ry="26" stroke="#FFD000" strokeOpacity="0.6" strokeWidth="1.4" pathLength={990} className="energy-flow" />
               <ellipse cx="200" cy="30" rx="196" ry="26" stroke="#5b9bff" strokeOpacity="0.25" strokeWidth="1" />
             </svg>
