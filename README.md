@@ -70,11 +70,20 @@ Configuração em **`src/config/campaigns.json`**: nome, % de desconto, início,
 ## Natal e Ano Novo 2026 (campanha atual) e popup universal do WhatsApp
 
 - **Campanha** `natal-ano-novo-2026` em `campaigns.json`: 5% em todas as baterias, de **13/12/2026 a 04/01/2027 23h59** (ajuste `startsAt`/`endsAt` se a data mudar). Fora do período o Worker volta sozinho ao site original.
-- **Topo de Natal** (`components/campaign/ChristmasHero.tsx` + `HeroVideo.tsx`): a partir de 768 px mostra o **vídeo oficial** (1920×1080, MP4 H.264, sem áudio, loop contínuo, `autoplay muted loop playsinline`) na largura total (até 1920 px), com o 1º quadro como pôster (AVIF/WebP) — se o vídeo falhar, o pôster fica. O vídeo não carrega no celular, com "reduzir movimento" ou em conexão lenta/economia de dados. Gerar: `bash scripts/natal-video.sh` (vídeo + pôsteres). No celular há composição própria: textos em HTML + recorte da arte (`python3 scripts/natal-banner.py assets-src/hero/natal/banner-natal.webp public/hero/natal`) com efeitos leves em CSS (partículas douradas, fogos discretos, brilho pulsante e reflexo). Textos da arte também ficam no HTML (ocultos visualmente no desktop) para leitores de tela e Google. O Worker responde a pedidos parciais (HTTP Range/206), exigidos pelo Safari/iOS para vídeo.
+- **Topo da campanha:** o mesmo topo do site (`components/sections/Hero.tsx`) recebe a oferta da campanha ativa (selo, título "5% OFF em todas as baterias", condições) e, no tema `natal`, partículas douradas discretas. A arte/vídeo de Natal anteriores foram aposentados (originais preservados em `assets-src/hero/natal/`; versão anterior completa no commit `d3b44a0`).
 - **Popup universal** (`components/lead/LeadDialog.tsx`): **todo link para wa.me abre o mesmo popup**, que pede marca, modelo, ano e combustível, mostra os dados para conferência e monta a mensagem (com a promoção ativa). Para um botão ir direto ao WhatsApp, use `data-wa-direct`. Para abrir o fluxo "Encontrar minha bateria": `data-lead-open="find"`. Interesse específico do botão: `data-wa-context="..."`. Lógica e mensagem: `src/lib/lead.ts`.
 - **Assistente Automotivo** (`components/lead/VehicleAssistant.tsx`): painel lateral só no desktop (≥ 1024 px), com os mesmos dados do popup. Começa recolhido (botão no canto) para não cobrir a bateria da arte; só abre sozinho em telas ≥ 2240 px, onde fica ao lado do banner.
 - **Eventos novos:** `lead_popup_open` (abriu o popup), `lead_form_complete` (preencheu o veículo), `assistant_toggle`. O `whatsapp_click` agora é registrado **só quando o cliente realmente segue para o WhatsApp**.
-- **Testes:** `npm run build:natal && npm run test:natal` (66 verificações: topo, popup, mensagem, assistente, celular, teclado e movimento reduzido).
+- **Testes:** `npm run build:natal && npm run test:natal` (151 verificações: topo em 13 tamanhos de tela, popup, mensagem, assistente, celular, teclado e movimento reduzido).
+
+## Topo e experiência visual (dezembro/2026)
+
+- **Topo** (`components/sections/Hero.tsx`): a bateria é a protagonista. Texto, oferta e produto são camadas separadas (sem foto de fundo com texto "queimado"), nítidas em qualquer tela. Celular: título → bateria → chamadas. Desktop: textos à esquerda, bateria à direita com luz de estúdio.
+- **Bateria 360°** (`components/three/HeroBattery3D.tsx` + `batteryScene.ts`, Three.js já existente, sem dependências novas): arrastar gira 360° com inércia; no desktop a bateria acompanha o cursor e uma luz segue o mouse; parada, volta a girar devagar com aceleração suave. No celular, arrastar na horizontal gira e o gesto vertical continua rolando a página.
+- **Performance:** a imagem estática do mesmo modelo (868 px e 1734 px para telas Retina, AVIF/WebP) aparece na hora (LCP); o Three.js só baixa após a primeira interação. Não carrega 3D com economia de dados, 2G, aparelhos modestos (≤ 2 núcleos/≤ 2 GB) ou sem GPU. Renderização pausa fora da tela; "reduzir movimento" desliga rotação automática, parallax e partículas.
+- **Jornada da página:** topo → bateria ideal (seletor) → linhas e marcas → diferenciais → atendimento/WhatsApp → dúvidas → rodapé minimalista com chamada final.
+- **Microinterações:** reflexo e ícone animado nos botões (só com mouse), revelação progressiva ao rolar e parallax discreto no topo (navegadores com animações por rolagem).
+- Regenerar a imagem de alta densidade: `npm run dev -- -p 3100` e `ONLY=battery-hero-2x npm run render:assets`.
 
 ## SEO
 
