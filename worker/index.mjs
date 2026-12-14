@@ -58,6 +58,28 @@ function respond(path, entry, status, method, ctx) {
   }
   headers.set("Cache-Control", status === 200 ? cacheControl(path) : "no-store");
   headers.set("ETag", entry[2]);
+  headers.set("Accept-Ranges", "bytes");
+  // Pedidos parciais (Range): o Safari/iOS só toca vídeo se o servidor responder 206
+  const range = status === 200 ? ctx.range : null;
+  if (range) {
+    const body = entry[0];
+    const size = body.byteLength;
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    let start = m && m[1] !== "" ? Number(m[1]) : NaN;
+    let end = m && m[2] !== "" ? Number(m[2]) : size - 1;
+    if (m && m[1] === "" && m[2] !== "") {
+      start = Math.max(0, size - Number(m[2])); // sufixo: últimos N bytes
+      end = size - 1;
+    }
+    end = Math.min(end, size - 1);
+    if (!m || Number.isNaN(start) || start > end || start >= size) {
+      headers.set("Content-Range", `bytes */${size}`);
+      return new Response(null, { status: 416, headers });
+    }
+    headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+    headers.set("Content-Length", String(end - start + 1));
+    return new Response(method === "HEAD" ? null : body.slice(start, end + 1), { status: 206, headers });
+  }
   return new Response(method === "HEAD" ? null : entry[0], { status, headers });
 }
 
@@ -66,7 +88,7 @@ const worker = {
     const url = new URL(request.url);
     const now = Date.now() + (Number(env?.CLOCK_OFFSET_MS) || 0);
     const campaign = currentCampaign(now);
-    const ctx = { now, campaign };
+    const ctx = { now, campaign, range: request.headers.get("Range") };
     const find = (p) => (campaign && campaign.files[p]) || files[p];
 
     // HTTP → HTTPS

@@ -16,6 +16,7 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png",
   ".jpg": "image/jpeg", ".ico": "image/x-icon", ".svg": "image/svg+xml", ".woff2": "font/woff2",
+  ".mp4": "video/mp4", ".webm": "video/webm",
 };
 
 fs.rmSync(DEST, { recursive: true, force: true });

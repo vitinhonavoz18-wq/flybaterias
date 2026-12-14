@@ -13,7 +13,7 @@ import path from "node:path";
 const OUT = path.resolve(process.argv[2] || "out-campaigns/natal-ano-novo-2026");
 const PORT = 4174;
 const BASE = `http://localhost:${PORT}`;
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".mp4": "video/mp4" };
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, BASE).pathname);
   let f = path.join(OUT, p);
@@ -67,7 +67,25 @@ for (const vp of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }, { 
     const img = document.querySelector(".xmas-scene-img");
     return { img: r(".xmas-scene-img"), src: img.currentSrc, bar: r(".xmas-bar"), trust: r(".xmas-trust"), header: r("header"), sw: document.documentElement.scrollWidth };
   });
-  ok(`${tag} arte oficial do desktop`, m.src.includes("/banner-"), m.src.split("/").pop());
+  ok(`${tag} poster do vídeo (arte estática) no desktop`, m.src.includes("/poster-"), m.src.split("/").pop());
+  // vídeo: atributos, reprodução automática e mesma caixa do poster (sem deformar)
+  const vid = await page.evaluate(async () => {
+    const v = document.querySelector("video.xmas-video");
+    if (!v) return null;
+    const t0 = v.currentTime;
+    await new Promise((r) => setTimeout(r, 1500));
+    const a = v.getBoundingClientRect(), b = document.querySelector(".xmas-scene-img").getBoundingClientRect();
+    return {
+      attrs: v.autoplay && v.muted && v.loop && v.playsInline && !v.controls,
+      playing: !v.paused && v.currentTime > t0 && v.hasAttribute("data-playing"),
+      sameBox: Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 && Math.abs(a.top - b.top) < 1,
+      ratio: v.videoWidth / v.videoHeight,
+      src: v.currentSrc,
+    };
+  });
+  ok(`${tag} vídeo HTML5 (autoplay, muted, loop, playsinline, sem controles)`, vid?.attrs, vid?.src?.split("/").pop());
+  ok(`${tag} vídeo tocando sozinho`, vid?.playing);
+  ok(`${tag} vídeo na proporção original 16:9, sobre o poster`, vid?.sameBox && Math.abs(vid.ratio - 16 / 9) < 0.01);
   ok(`${tag} arte na largura total (até 1920 px)`, Math.abs(m.img.width - Math.min(vp.width, 1920)) <= 1, `${Math.round(m.img.width)}px`);
   ok(`${tag} arte logo abaixo do cabeçalho (não encobre a campanha)`, Math.abs(m.img.top - m.header.bottom) <= 1);
   ok(`${tag} chamadas logo abaixo da arte`, m.bar.top >= m.img.bottom && m.bar.top <= Math.max(m.img.bottom, m.trust.bottom) + 40, `${Math.round(m.bar.top)}px`);
@@ -102,9 +120,9 @@ for (const vp of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }, { 
   ok("bateria e carros estáticos (sem animação)", img.anim === "none" && img.tr === "none");
   ok("sem bateria 3D interativa no topo de Natal", (await page.locator("#inicio [data-hero-stage]").count()) === 0);
 
-  // topo estático: nenhuma animação contínua (a arte já traz fogos e brilho)
-  const anims = await page.evaluate(() => document.getAnimations().filter((an) => an.effect?.target?.closest?.("#inicio") && an.effect.getComputedTiming().iterations === Infinity).length);
-  ok("topo sem animações em loop", anims === 0, `${anims}`);
+  // no desktop o movimento vem só do vídeo (efeitos CSS do celular ficam desligados)
+  const anims = await page.evaluate(() => document.getAnimations().filter((an) => an instanceof CSSAnimation && an.effect?.target?.closest?.("#inicio")).length);
+  ok("desktop: sem efeitos CSS extras no topo (só o vídeo)", anims === 0, `${anims}`);
 
   // Assistente lateral
   const panel = page.locator("#assistente-painel");
@@ -228,6 +246,9 @@ for (const vp of [{ width: 320, height: 640 }, { width: 360, height: 740 }, { wi
   ok(`${tag} título e selo dos 5% visíveis sem rolar`, await page.evaluate((h) => document.querySelector(".xmas-scene-img").getBoundingClientRect().top + 0.5 * document.querySelector(".xmas-scene-img").getBoundingClientRect().height <= h - 76, vp.height));
   const tw = await page.locator(".xmas-copy h1").evaluate((e) => [...e.querySelectorAll("span")].every((x) => x.getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5));
   ok(`${tag} título sem cortes`, tw);
+  ok(`${tag} vídeo NÃO é carregado no celular`, (await page.locator("video").count()) === 0 && !(await page.evaluate(() => performance.getEntriesByType("resource").some((r) => r.name.endsWith(".mp4")))));
+  const fx = await page.evaluate(() => document.getAnimations().filter((an) => an.effect?.target?.closest?.(".xmas-fx")).length);
+  ok(`${tag} efeitos leves (partículas, fogos, brilho, reflexo) ativos`, fx >= 10, `${fx} animações`);
   const scm = await sceneWhole(page, vp.width);
   ok(`${tag} bateria e carros inteiros, sem corte nem distorção`, scm.ok, scm.detail);
   ok(`${tag} versão de celular do cenário`, (await page.locator(".xmas-scene-img").evaluate((i) => i.currentSrc)).includes("/mobile-"));
@@ -243,6 +264,19 @@ for (const vp of [{ width: 320, height: 640 }, { width: 360, height: 740 }, { wi
   await dlg.getByRole("button", { name: "Fechar" }).tap();
   ok(`${tag} popup fecha no celular`, !(await dlg.evaluate((d) => d.open)));
   ok(`${tag} sem erros no console`, errors.length === 0, errors.slice(0, 2).join(" | "));
+  await ctx.close();
+}
+
+/* ---------- 3. Movimento reduzido: arte estática, sem vídeo nem efeitos ---------- */
+for (const [vp, extra] of [[{ width: 1440, height: 900 }, {}], [{ width: 390, height: 844 }, { isMobile: true, hasTouch: true }]]) {
+  const { ctx, page } = await open(vp, { reducedMotion: "reduce", ...extra });
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(() => ({
+    video: document.querySelectorAll("video").length,
+    anims: document.getAnimations().filter((an) => an instanceof CSSAnimation && an.effect?.target?.closest?.("#inicio")).length,
+    img: (() => { const i = document.querySelector(".xmas-scene-img"); return i.complete && i.naturalWidth > 0; })(),
+  }));
+  ok(`[${vp.width}px] movimento reduzido: arte estática, sem vídeo e sem efeitos`, r.video === 0 && r.anims === 0 && r.img, JSON.stringify(r));
   await ctx.close();
 }
 

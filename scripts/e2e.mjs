@@ -14,7 +14,7 @@ const BASE = process.env.E2E_BASE || `http://localhost:${PORT}`;
 const OUT = path.resolve("out");
 
 // Servidor estático mínimo (equivalente ao de produção)
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".mp4": "video/mp4" };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, BASE).pathname);
   let f = path.join(OUT, p);

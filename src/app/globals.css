@@ -923,6 +923,96 @@ body {
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 12%);
 }
+/* Efeitos leves do celular (só transform/opacity; somem com "reduzir movimento") */
+.xmas-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fx-glow {
+  /* luz pulsante atrás do selo dos 5% */
+  position: absolute;
+  left: 4%;
+  top: 14%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 220 90 / 0.75), rgb(255 170 0 / 0.25) 55%, transparent);
+  mix-blend-mode: screen;
+  animation: fx-pulse 3.2s ease-in-out infinite;
+}
+.fx-sheen {
+  /* reflexo suave passando pela bateria */
+  position: absolute;
+  left: 49.5%;
+  top: 29.5%;
+  width: 43.5%;
+  height: 56%;
+  overflow: hidden;
+  border-radius: 4%;
+  mix-blend-mode: soft-light;
+}
+.fx-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.9), transparent);
+  transform: translateX(0) skewX(-12deg);
+  animation: fx-sweep 5.5s ease-in-out 1.2s infinite;
+}
+.fx-burst {
+  /* fogos discretos: anel de faíscas que abre e apaga */
+  position: absolute;
+  width: 15%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 225 140 / 0.95) 0deg 3deg, transparent 3deg 18deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 38%, #000 46%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 38%, #000 46%, #000 70%, transparent 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: fx-burst 4.8s ease-out var(--d) infinite;
+}
+.xmas-fx i {
+  /* partículas douradas subindo */
+  position: absolute;
+  bottom: 6%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff3b8;
+  box-shadow: 0 0 8px 3px rgb(255 200 60 / 0.85);
+  opacity: 0;
+  animation: fx-rise var(--t, 6s) linear var(--d, 0s) infinite;
+}
+@keyframes fx-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.94); }
+  50% { opacity: 0.95; transform: scale(1.04); }
+}
+@keyframes fx-sweep {
+  0%, 55% { transform: translateX(0) skewX(-12deg); }
+  100% { transform: translateX(380%) skewX(-12deg); }
+}
+@keyframes fx-burst {
+  0% { opacity: 0; transform: scale(0.2); }
+  12% { opacity: 0.9; }
+  45% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes fx-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(14px, -42vw, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-fx {
+    display: none;
+  }
+}
+
 /* Faixa: confiança + chamadas */
 .xmas-trust {
   position: relative;
@@ -998,9 +1088,25 @@ body {
     margin: 0;
   }
   .xmas-scene-img {
-    aspect-ratio: 1774 / 887;
+    aspect-ratio: 16 / 9;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+  .xmas-fx {
+    display: none;
+  }
+  /* vídeo por cima do poster: mesma proporção 16:9, entra suave ao começar a tocar */
+  .xmas-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .xmas-video[data-playing] {
+    opacity: 1;
   }
   .xmas-trust {
     display: flex;
@@ -1026,7 +1132,8 @@ body {
 }
 /* telas acima de 1920 px: a arte fica centralizada e se funde ao fundo nas laterais */
 @media (min-width: 1921px) {
-  .xmas-scene-img {
+  .xmas-scene-img,
+  .xmas-video {
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
   }

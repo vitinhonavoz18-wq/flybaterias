@@ -2,7 +2,7 @@
 Gera as imagens do topo de Natal a partir da ARTE OFICIAL
 (assets-src/hero/natal/banner-natal.webp, 1774x887):
 
-  banner-1774 / banner-1200   -> desktop e tablet (arte inteira, sem recorte)
+  (desktop/tablet usam o vídeo da campanha: scripts/natal-video.sh)
   mobile-1226 / mobile-800    -> celular: só o selo dos 5% + árvore + bateria
                                  (os textos da esquerda viram HTML de verdade
                                  no celular, nítidos em qualquer tela)
@@ -26,9 +26,6 @@ def save(img, name):
     img.save(os.path.join(OUT, name + ".webp"), "WEBP", quality=84, method=6)
 
 
-# ---- desktop/tablet: a arte inteira
-save(art, "banner-1774")
-save(art.resize((1200, 600), Image.LANCZOS), "banner-1200")
 
 # ---- celular: selo + bateria (x 548..1774, y 95..887)
 a = np.asarray(art).astype(np.float32)

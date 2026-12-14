@@ -3,17 +3,19 @@ import type { Campaign } from "@/config/campaigns";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { whatsappUrl, messages } from "@/lib/whatsapp";
 import { site } from "@/config/site";
+import HeroVideo from "./HeroVideo";
 
 const ART = "/hero/natal";
 
 /**
  * TOPO DA CAMPANHA DE NATAL E ANO NOVO.
- *  - ≥ 768 px: a arte oficial inteira (banner 2:1), largura total, sem corte
- *    nem distorção. Os textos da arte também existem em HTML (oculto
+ *  - ≥ 768 px: VÍDEO oficial da campanha (16:9, Full HD, loop sem emenda) em
+ *    toda a largura, sobre a imagem "poster" do primeiro quadro (que é o
+ *    fallback). Os textos do vídeo também existem em HTML (oculto
  *    visualmente) para leitores de tela e buscadores.
  *  - < 768 px: composição própria do celular — textos em HTML + arte do selo
- *    dos 5% e da bateria Moura (scripts/natal-banner.py).
- *  - Sem animações: a arte é estática (bateria e carros parados).
+ *    dos 5% e da bateria Moura, com efeitos leves em CSS (partículas, fogos,
+ *    brilho pulsante e reflexo). Sem vídeo no celular.
  *  - Duas chamadas: WhatsApp (abre o popup universal) e "Encontrar minha bateria".
  */
 export default function ChristmasHero({ campaign: c }: { campaign: Campaign }) {
@@ -64,18 +66,18 @@ export default function ChristmasHero({ campaign: c }: { campaign: Campaign }) {
             <source
               media="(min-width: 768px)"
               type="image/avif"
-              srcSet={`${ART}/banner-1200.avif 1200w, ${ART}/banner-1774.avif 1774w`}
+              srcSet={`${ART}/poster-1280.avif 1280w, ${ART}/poster-1920.avif 1920w`}
               sizes="min(100vw, 1920px)"
-              width={1774}
-              height={887}
+              width={1920}
+              height={1080}
             />
             <source
               media="(min-width: 768px)"
               type="image/webp"
-              srcSet={`${ART}/banner-1200.webp 1200w, ${ART}/banner-1774.webp 1774w`}
+              srcSet={`${ART}/poster-1280.webp 1280w, ${ART}/poster-1920.webp 1920w`}
               sizes="min(100vw, 1920px)"
-              width={1774}
-              height={887}
+              width={1920}
+              height={1080}
             />
             <source
               type="image/avif"
@@ -96,6 +98,18 @@ export default function ChristmasHero({ campaign: c }: { campaign: Campaign }) {
               className="xmas-scene-img"
             />
           </picture>
+          <HeroVideo src={`${ART}/video-1080.mp4`} />
+          {/* efeitos leves do celular (partículas, fogos, brilho, reflexo) */}
+          <span aria-hidden="true" className="xmas-fx">
+            <span className="fx-glow" />
+            <span className="fx-sheen" />
+            <span className="fx-burst" style={{ left: "39%", top: "5%", ["--d" as string]: "0s" }} />
+            <span className="fx-burst" style={{ left: "83%", top: "4%", ["--d" as string]: "1.6s" }} />
+            <span className="fx-burst" style={{ left: "52%", top: "13%", ["--d" as string]: "3.1s" }} />
+            {[8, 17, 26, 34, 45, 52, 61, 69, 77, 86, 93].map((x, i) => (
+              <i key={x} style={{ left: `${x}%`, ["--d" as string]: `${(i * 0.73) % 5}s`, ["--t" as string]: `${5 + (i % 4)}s` }} />
+            ))}
+          </span>
         </div>
 
         {/* ----- selos de confiança ----- */}
