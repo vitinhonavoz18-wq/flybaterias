@@ -15,6 +15,8 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const jobs = [
   { name: "battery-hero", variant: "hero", angle: -0.62, w: 1100, h: 860 },
+  // versão de alta densidade do topo (telas Retina / celulares com DPR ≥ 2)
+  { name: "battery-hero-2x", variant: "hero", angle: -0.62, w: 1100, h: 860, dpr: 2 },
   { name: "battery-car", variant: "car", angle: -0.5, w: 900, h: 700 },
   { name: "battery-efb", variant: "efb", angle: -0.5, w: 900, h: 700 },
   { name: "battery-agm", variant: "agm", angle: -0.5, w: 900, h: 700 },
@@ -23,8 +25,10 @@ const jobs = [
 ];
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-for (const j of jobs) {
-  const page = await browser.newPage({ viewport: { width: j.w, height: j.h }, deviceScaleFactor: 1 });
+// ONLY=battery-hero-2x gera só as imagens indicadas (separadas por vírgula)
+const only = process.env.ONLY?.split(",");
+for (const j of jobs.filter((x) => !only || only.includes(x.name))) {
+  const page = await browser.newPage({ viewport: { width: j.w, height: j.h }, deviceScaleFactor: j.dpr || 1 });
   await page.goto(`${BASE}/render-lab/?variant=${j.variant}&angle=${j.angle}`, { waitUntil: "networkidle", timeout: 120000 });
   await page.waitForSelector("body[data-ready=true]", { state: "attached", timeout: 60000 });
   await page.waitForTimeout(250);

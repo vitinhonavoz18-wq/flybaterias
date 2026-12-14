@@ -46,6 +46,8 @@ export type SceneOptions = {
   onReady?: () => void;
   onFirstInteraction?: () => void;
   maxDpr?: number;
+  /** Desktop: a bateria acompanha o cursor (leve inclinação) e a luz principal segue o mouse. */
+  followPointer?: boolean;
 };
 
 /* ---------- textura do rótulo (desenhada em canvas) ---------- */
@@ -328,6 +330,11 @@ export function createBatteryScene(canvas: HTMLCanvasElement, opts: SceneOptions
   fill.position.set(-3.6, -1.2, 3.4);
   scene.add(key, rim, rim2, fill, new THREE.AmbientLight("#9fb6ff", 0.25));
 
+  // luz de destaque que acompanha o cursor (iluminação dinâmica)
+  const spot = new THREE.PointLight("#ffffff", 0, 14, 1.8);
+  spot.position.set(0, 2.4, 4.2);
+  scene.add(spot);
+
   const pivot = new THREE.Group();
   scene.add(pivot);
   const model = buildBattery(spec);
@@ -377,11 +384,19 @@ export function createBatteryScene(canvas: HTMLCanvasElement, opts: SceneOptions
   let lastInteraction = -10_000;
   let interacted = false;
   const autoRotate = (opts.autoRotate ?? true) && !reduceMotion;
+  let autoSpeed = 0; // acelera suavemente ao retomar a rotação automática
+  // cursor normalizado (-1..1) em relação ao centro do canvas e respostas suavizadas
+  const follow = !!opts.followPointer && !reduceMotion;
+  const ptr = { x: 0, y: 0 };
+  const lean = { x: 0, y: 0 };
+  let spotK = 0;
   const entranceStart = performance.now();
   const doEntrance = (opts.entrance ?? true) && !reduceMotion;
 
+  let dragType = "mouse";
   const onDown = (e: PointerEvent) => {
     dragging = true;
+    dragType = e.pointerType;
     lastX = e.clientX;
     lastY = e.clientY;
     velY = 0;
@@ -400,7 +415,8 @@ export function createBatteryScene(canvas: HTMLCanvasElement, opts: SceneOptions
     lastY = e.clientY;
     velY = dx * 0.0085;
     rotY += velY;
-    tilt = THREE.MathUtils.clamp(tilt + dy * 0.004, -0.35, 0.45);
+    // no toque, o gesto vertical é da rolagem da página: só o mouse inclina
+    if (dragType === "mouse") tilt = THREE.MathUtils.clamp(tilt + dy * 0.004, -0.35, 0.45);
     lastInteraction = performance.now();
   };
   const onUp = (e: PointerEvent) => {
@@ -416,6 +432,20 @@ export function createBatteryScene(canvas: HTMLCanvasElement, opts: SceneOptions
     e.preventDefault();
     lastInteraction = performance.now();
   };
+  const onHover = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const r = canvas.getBoundingClientRect();
+    ptr.x = THREE.MathUtils.clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1.5, 1.5);
+    ptr.y = THREE.MathUtils.clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1.5, 1.5);
+  };
+  const onLeave = () => {
+    ptr.x = 0;
+    ptr.y = 0;
+  };
+  if (follow) {
+    window.addEventListener("pointermove", onHover, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+  }
   if (opts.interactive) {
     canvas.style.cursor = "grab";
     canvas.style.touchAction = "pan-y"; // rolagem vertical continua funcionando no celular
@@ -473,12 +503,23 @@ export function createBatteryScene(canvas: HTMLCanvasElement, opts: SceneOptions
         rotY += velY;
         velY *= 0.92;
       }
-      if (autoRotate && now - lastInteraction > 2600) rotY += dt * 0.32;
+      const idle = now - lastInteraction > 2600;
+      autoSpeed += ((autoRotate && idle ? 0.3 : 0) - autoSpeed) * Math.min(1, dt * 1.5);
+      rotY += dt * autoSpeed;
       tilt += (0.0 - tilt) * Math.min(1, dt * 1.2) * (now - lastInteraction > 2600 ? 1 : 0);
     }
 
-    pivot.rotation.y = rotY - (1 - entranceK) * 1.6;
-    pivot.rotation.x = tilt;
+    // inclinação e luz acompanham o cursor com amortecimento (sem saltos)
+    if (follow) {
+      const k = Math.min(1, dt * 3.2);
+      lean.x += (ptr.x - lean.x) * k;
+      lean.y += (ptr.y - lean.y) * k;
+      spotK += ((ptr.x || ptr.y ? 1 : 0.35) - spotK) * Math.min(1, dt * 2);
+      spot.position.set(lean.x * 4.5, 2.6 - lean.y * 2.2, 4.2);
+      spot.intensity = 9 * spotK;
+    }
+    pivot.rotation.y = rotY - (1 - entranceK) * 1.6 + lean.x * 0.22;
+    pivot.rotation.x = tilt + lean.y * 0.08;
     pivot.position.y = -(1 - entranceK) * 0.8;
     const s = 0.82 + 0.18 * entranceK;
     pivot.scale.setScalar(s);
@@ -525,6 +566,8 @@ export function createBatteryScene(canvas: HTMLCanvasElement, opts: SceneOptions
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointermove", onHover);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
       model.dispose();
       shadowTex.dispose();
       shadowMat.dispose();

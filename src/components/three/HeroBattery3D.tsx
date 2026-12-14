@@ -17,11 +17,15 @@ import { track } from "@/lib/analytics";
  *     arquivo usado na seção 3D — baixado uma vez só.
  *  3. Quando o 3D desenha o primeiro quadro, ele substitui a imagem com um
  *     esmaecimento, no mesmo ângulo — o visitante não percebe a troca.
- *  4. Fora da tela, a renderização pausa. Sem WebGL, com "economia de dados" ou
- *     em aparelhos sem aceleração gráfica (renderização por software), a imagem
- *     estática permanece. Para testes: ?3d=force força o 3D.
+ *  4. Fora da tela, a renderização pausa. Sem WebGL, com "economia de dados",
+ *     em aparelhos modestos (≤ 2 núcleos ou ≤ 2 GB) ou sem aceleração gráfica
+ *     (renderização por software), a imagem estática permanece.
+ *     Para testes: ?3d=force força o 3D.
+ *  5. Desktop: arrastar gira 360°, a bateria acompanha o cursor e a luz segue o
+ *     mouse; parada, gira sozinha devagar. Celular: arrastar na horizontal gira,
+ *     o gesto vertical continua rolando a página.
  */
-export default function HeroBattery3D() {
+export default function HeroBattery3D({ className = "" }: { className?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
@@ -48,6 +52,8 @@ export default function HeroBattery3D() {
     const onVis = () => scene?.setActive(visible && !document.hidden);
 
     const force = new URLSearchParams(window.location.search).get("3d") === "force";
+    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    if (!force && ((navigator.hardwareConcurrency || 4) <= 2 || (mem !== undefined && mem <= 2))) return;
 
     async function boot() {
       if (disposed) return;
@@ -66,6 +72,7 @@ export default function HeroBattery3D() {
           interactive: true,
           angle: -0.62,
           entrance: false,
+          followPointer: window.matchMedia("(hover: hover) and (pointer: fine)").matches,
           onReady: () => {
             setReady(true);
             wrap?.closest("[data-hero-stage]")?.setAttribute("data-3d", "ready");
@@ -112,7 +119,22 @@ export default function HeroBattery3D() {
   }, []);
 
   return (
-    <div ref={wrapRef} className="hero-battery-3d absolute bottom-[-1.9%] left-[42%] aspect-[1100/860] w-[86.2%] -translate-x-1/2">
+    <>
+      {/* imagem estática do mesmo modelo e ângulo: aparece na hora (LCP) e é o fallback */}
+      <picture>
+        <source type="image/avif" srcSet="/renders/battery-hero.avif 868w, /renders/battery-hero-2x.avif 1734w" sizes="(min-width: 1024px) min(38vw, 560px), 64vw" />
+        <img
+          src="/renders/battery-hero.webp"
+          srcSet="/renders/battery-hero.webp 868w, /renders/battery-hero-2x.webp 1734w"
+          sizes="(min-width: 1024px) min(38vw, 560px), 64vw"
+          width={868}
+          height={666}
+          alt=""
+          fetchPriority="high"
+          className={`hero-battery absolute bottom-[4%] left-1/2 w-[68%] -translate-x-1/2 drop-shadow-[0_40px_60px_rgba(0,0,0,0.6)] ${className}`}
+        />
+      </picture>
+    <div ref={wrapRef} className="hero-battery-3d absolute bottom-[-1.9%] left-1/2 aspect-[1100/860] w-[86.2%] -translate-x-1/2">
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -123,8 +145,9 @@ export default function HeroBattery3D() {
           ready && !touched ? "opacity-100" : "opacity-0"
         }`}
       >
-        <Move3d className="size-3.5 text-volt" /> Arraste para girar
+        <Move3d className="size-3.5 text-volt" /> Arraste para girar 360°
       </span>
     </div>
+    </>
   );
 }
