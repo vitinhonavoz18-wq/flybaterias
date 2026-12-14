@@ -42,7 +42,7 @@ export default function BrandMarquee() {
     </ul>
   );
   return (
-    <section aria-label="Marcas e tecnologias" className="relative border-y border-white/8 bg-ink/40 py-7">
+    <div role="region" aria-label="Marcas e tecnologias" className="relative mt-20 border-y border-white/8 py-7">
       <div className="group flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
         <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
           {row(false)}
@@ -51,6 +51,6 @@ export default function BrandMarquee() {
           {row(true)}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
