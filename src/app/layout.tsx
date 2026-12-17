@@ -3,7 +3,7 @@ import "./globals.css";
 import { site } from "@/config/site";
 import { activeCampaign } from "@/config/campaigns";
 import { homeSeo } from "@/config/seo";
-import { ConsentDefaults, GtmNoScript, GtmScript } from "@/components/layout/TagManager";
+import { ConsentDefaults, GoogleTagScript, GtmNoScript, GtmScript } from "@/components/layout/TagManager";
 import ClientRuntime from "@/components/ClientRuntime";
 import CookieConsent from "@/components/layout/CookieConsent";
 import LeadDialog from "@/components/lead/LeadDialog";
@@ -58,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <ConsentDefaults />
         <GtmScript />
+        <GoogleTagScript />
       </head>
       <body>
         <GtmNoScript />
