@@ -120,20 +120,24 @@ export default function HeroBattery3D({ className = "" }: { className?: string }
 
   return (
     <>
-      {/* imagem estática do mesmo modelo e ângulo: aparece na hora (LCP) e é o fallback */}
-      <picture>
-        <source type="image/avif" srcSet="/renders/battery-hero.avif 868w, /renders/battery-hero-2x.avif 1734w" sizes="(min-width: 1024px) min(38vw, 560px), 64vw" />
-        <img
-          src="/renders/battery-hero.webp"
-          srcSet="/renders/battery-hero.webp 868w, /renders/battery-hero-2x.webp 1734w"
-          sizes="(min-width: 1024px) min(38vw, 560px), 64vw"
-          width={868}
-          height={666}
-          alt=""
-          fetchPriority="high"
-          className={`hero-battery absolute bottom-[4%] left-1/2 w-[68%] -translate-x-1/2 drop-shadow-[0_40px_60px_rgba(0,0,0,0.6)] ${className}`}
-        />
-      </picture>
+      {/* imagem estática do mesmo modelo e ângulo: aparece na hora (LCP) e é o fallback.
+          Fica numa caixa idêntica à do 3D e na posição exata da bateria dentro do quadro
+          (medida no laboratório de renderização), então a troca para o 3D não dá salto. */}
+      <div className="pointer-events-none absolute bottom-[-1.9%] left-1/2 aspect-[1100/860] w-[86.2%] -translate-x-1/2">
+        <picture>
+          <source type="image/avif" srcSet="/renders/battery-hero.avif 854w, /renders/battery-hero-2x.avif 1708w" sizes="(min-width: 1024px) min(38vw, 560px), 64vw" />
+          <img
+            src="/renders/battery-hero.webp"
+            srcSet="/renders/battery-hero.webp 854w, /renders/battery-hero-2x.webp 1708w"
+            sizes="(min-width: 1024px) min(38vw, 560px), 64vw"
+            width={854}
+            height={682}
+            alt=""
+            fetchPriority="high"
+            className={`hero-battery absolute left-[11.18%] top-[17.44%] w-[77.64%] drop-shadow-[0_40px_60px_rgba(0,0,0,0.6)] ${className}`}
+          />
+        </picture>
+      </div>
     <div ref={wrapRef} className="hero-battery-3d absolute bottom-[-1.9%] left-1/2 aspect-[1100/860] w-[86.2%] -translate-x-1/2">
       <canvas
         ref={canvasRef}

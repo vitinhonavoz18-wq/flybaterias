@@ -33,6 +33,8 @@ for (const j of jobs.filter((x) => !only || only.includes(x.name))) {
   await page.waitForSelector("body[data-ready=true]", { state: "attached", timeout: 60000 });
   await page.waitForTimeout(250);
   const png = `${OUT}/${j.name}.png`;
+  // o aviso de cookies (aparece quando há tag do Google configurada) não pode entrar na imagem
+  await page.addStyleTag({ content: "[role=dialog]{display:none!important}" });
   await page.screenshot({ path: png, omitBackground: true });
   await page.close();
   execFileSync("python3", [

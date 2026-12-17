@@ -7,9 +7,11 @@ for (const [v, name] of [["", "og-image"], ["bf", "og-black-friday"]]) {
   await p.goto((process.env.LAB_URL || "http://localhost:3100") + "/og-lab/?v=" + v, { waitUntil: "networkidle" });
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(600);
+  await p.addStyleTag({ content: "[role=dialog]{display:none!important}" }); // aviso de cookies fora da imagem
   await p.screenshot({ path: `public/${name}.png` });
   await p.close();
   execFileSync("python3", ["-c", `from PIL import Image; Image.open('public/${name}.png').convert('RGB').save('public/${name}.jpg', quality=86, optimize=True, progressive=True)`]);
   execFileSync("rm", [`public/${name}.png`]);
   console.log(`${name}.jpg ok`);
 }
+await b.close();

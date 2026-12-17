@@ -42,7 +42,7 @@ export default function ProductShowcase() {
           <picture>
             <source srcSet={`${cat.image}.avif`} type="image/avif" />
             { }
-            <img src={`${cat.image}.webp`} alt={`Ilustração de ${cat.name.toLowerCase()}`} width={706} height={541} loading="lazy" className="max-h-[300px] w-auto max-w-[88%] object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] sm:max-h-[380px]" />
+            <img src={`${cat.image}.webp`} alt={`Ilustração de ${cat.name.toLowerCase()}`} width={694} height={552} loading="lazy" className="max-h-[300px] w-auto max-w-[88%] object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] sm:max-h-[380px]" />
           </picture>
         </div>
         <div className="absolute inset-x-6 bottom-5 flex items-end justify-between text-[0.78rem] text-steel">

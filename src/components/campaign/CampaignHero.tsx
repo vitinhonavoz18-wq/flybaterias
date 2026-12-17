@@ -130,11 +130,11 @@ export default function CampaignHero({ campaign: c }: { campaign: Campaign }) {
             {/* baterias ao fundo (profundidade) */}
             <picture>
               <source srcSet="/renders/battery-agm.avif" type="image/avif" />
-              <img src="/renders/battery-agm.webp" width={706} height={541} alt="" loading="lazy" className="bf-depth absolute bottom-[26%] left-[-4%] w-[40%] opacity-70 blur-[1.5px] brightness-75" />
+              <img src="/renders/battery-agm.webp" width={694} height={552} alt="" loading="lazy" className="bf-depth absolute bottom-[26%] left-[-4%] w-[40%] opacity-70 blur-[1.5px] brightness-75" />
             </picture>
             <picture>
               <source srcSet="/renders/battery-efb.avif" type="image/avif" />
-              <img src="/renders/battery-efb.webp" width={706} height={541} alt="" loading="lazy" className="bf-depth bf-depth-2 absolute bottom-[30%] right-[-6%] w-[38%] opacity-60 blur-[2px] brightness-[0.6]" />
+              <img src="/renders/battery-efb.webp" width={694} height={552} alt="" loading="lazy" className="bf-depth bf-depth-2 absolute bottom-[30%] right-[-6%] w-[38%] opacity-60 blur-[2px] brightness-[0.6]" />
             </picture>
             {/* piso refletivo e brilho */}
             <div className="absolute inset-x-[-20%] bottom-[11%] h-px bg-gradient-to-r from-transparent via-volt/50 to-transparent" />
