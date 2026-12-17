@@ -125,7 +125,7 @@ for (const vp of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }, { 
   const link = dlg.getByRole("link", { name: /Continuar no WhatsApp/ });
   const href = await link.getAttribute("href");
   const msg = waText(href);
-  ok("número oficial do WhatsApp", href.startsWith("https://wa.me/5571992571158?text="), href.slice(0, 40));
+  ok("número oficial do WhatsApp", href.startsWith("https://wa.me/5571996477596?text="), href.slice(0, 40));
   ok(
     "mensagem estruturada completa",
     msg.includes("Olá! Vim pelo site da FlyBaterias") && msg.includes("Veículo: Toyota Corolla") && msg.includes("Ano: 2020") && msg.includes("Combustível: Flex") && msg.includes("5% de desconto de Natal e Ano Novo"),

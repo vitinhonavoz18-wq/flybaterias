@@ -41,7 +41,7 @@ Base de aplicação validada (qual bateria serve em cada carro): implementar em 
 
 ## ⚠️ Pendências comerciais (antes de publicar)
 
-- [x] **WhatsApp oficial:** (71) 99257-1158 — todas as CTAs de contato são verdes, com o ícone do WhatsApp (`btn-whatsapp`), e levam a este número.
+- [x] **WhatsApp oficial:** (71) 99647-7596 — todas as CTAs de contato são verdes, com o ícone do WhatsApp (`btn-whatsapp`), e levam a este número.
 - [ ] Confirmar **marcas vendidas** (`catalog.ts` — hoje só Moura, citada no material do Instagram)
 - [ ] Confirmar se vende **baterias de moto** (linha desativada)
 - [ ] Confirmar **entrega / instalação no local / teste de bateria** (`site.ts → services`)

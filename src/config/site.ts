@@ -26,10 +26,10 @@ export const site = {
 
   contact: {
     /** WhatsApp oficial (somente dígitos, com DDI + DDD). Todas as CTAs de contato usam este número. */
-    whatsapp: "5571992571158",
+    whatsapp: "5571996477596",
     /** Telefone oficial (mesmo número do WhatsApp). */
-    phone: "+5571992571158",
-    phoneDisplay: "(71) 99257-1158",
+    phone: "+5571996477596",
+    phoneDisplay: "(71) 99647-7596",
     /** Enquanto `true`, o site avisa no console que os contatos são provisórios. */
     isPlaceholder: false as boolean,
     email: null as string | null, // PENDENTE
