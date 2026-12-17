@@ -82,6 +82,15 @@ Veja `docs/SEO.md` (páginas indexáveis, robots.txt e bloco do Cloudflare, dado
 
 ## Rastreamento (Google Ads / GA4 / Meta)
 
+**Google Ads (ativo):** a tag do Google `AW-18445788791` está instalada direto no site (`src/config/tracking.ts`).
+Todo clique que leva ao WhatsApp (envio final do popup e botões diretos) ou em "Ligar" registra a conversão
+**"Contato"** (`AW-18445788791/YYQ0CJ_B9csdEPfM0dtE`). Abrir o popup do veículo **não** conta.
+Respeita o banner de cookies (Consent Mode v2: sem consentimento, o Google recebe só um sinal anônimo).
+Para trocar: `NEXT_PUBLIC_GOOGLE_TAG_ID` / `NEXT_PUBLIC_ADS_CONTACT_SEND_TO`; para desligar: `NEXT_PUBLIC_GOOGLE_TAG_ID=off`.
+Se no futuro a conversão for criada também dentro do GTM, desligue uma das duas para não contar em dobro.
+
+**GTM (opcional):**
+
 1. Crie um contêiner no Google Tag Manager e defina `NEXT_PUBLIC_GTM_ID` (ex.: `GTM-XXXXXXX`) no ambiente de hospedagem.
 2. O banner de cookies só aparece quando o GTM está configurado. Consent Mode v2 inicia **tudo negado**.
 3. Eventos enviados ao `dataLayer` (configure gatilhos "Evento personalizado" no GTM):

@@ -39,6 +39,9 @@ declare global {
   }
 }
 
+/** Cliques que contam como conversão "Contato" no Google Ads. */
+const CONTACT_EVENTS = new Set<TrackEvent>(["whatsapp_click", "phone_click"]);
+
 const lastFired = new Map<string, number>();
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid", "fbclid"];
 
@@ -90,5 +93,11 @@ export function track(event: TrackEvent, params: Params = {}) {
   };
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push(payload);
+
+  // Conversão "Contato" do Google Ads (tag direta). O Consent Mode decide se
+  // usa cookies; sem consentimento o Google recebe só um sinal anônimo.
+  if (CONTACT_EVENTS.has(event) && tracking.googleTagId && tracking.adsConversions.contact && window.gtag) {
+    window.gtag("event", "conversion", { send_to: tracking.adsConversions.contact });
+  }
   if (process.env.NODE_ENV !== "production") console.debug("[track]", payload);
 }

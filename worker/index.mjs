@@ -19,7 +19,7 @@ const SECURITY_HEADERS = {
     "img-src 'self' data: https:",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.facebook.com https://cloudflareinsights.com",
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br https://www.googleadservices.com https://*.facebook.com https://cloudflareinsights.com",
     "frame-src https://www.googletagmanager.com https://td.doubleclick.net https://www.facebook.com",
     "base-uri 'self'",
     "form-action 'self'",

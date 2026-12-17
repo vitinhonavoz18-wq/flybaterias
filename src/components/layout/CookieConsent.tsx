@@ -6,7 +6,7 @@ import { CONSENT_EVENT, readConsent, saveConsent } from "@/lib/consent";
 
 /**
  * Banner de consentimento (LGPD + Google Consent Mode v2).
- * Só aparece quando há ferramentas de medição configuradas (GTM).
+ * Só aparece quando há ferramentas de medição configuradas (GTM ou tag do Google).
  */
 export default function CookieConsent() {
   const [open, setOpen] = useState(false);
@@ -15,7 +15,7 @@ export default function CookieConsent() {
   const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
-    if (!tracking.gtmId) return;
+    if (!tracking.gtmId && !tracking.googleTagId) return;
     const saved = readConsent();
     if (!saved) {
       const t = window.setTimeout(() => setOpen(true), 1200); // não compete com o carregamento inicial

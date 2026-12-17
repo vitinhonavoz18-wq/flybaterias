@@ -38,6 +38,28 @@ const ok = (name, cond, detail = "") => {
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", ...(process.env.E2E_IGNORE_TLS ? ["--ignore-certificate-errors"] : [])] });
 
+// Scripts do Google (tag do Google / GTM) são substituídos por um arquivo vazio:
+// os testes não dependem de rede externa nem enviam dados ao Google Ads.
+// Exceção: E2E_BASE apontando para o site publicado (validação real).
+const newContext = browser.newContext.bind(browser);
+browser.newContext = async (o) => {
+  const c = await newContext(o);
+  if (!process.env.E2E_BASE) {
+    await c.route(/^https:\/\/(www\.googletagmanager\.com|www\.googleadservices\.com|googleads\.g\.doubleclick\.net)\//, (r) =>
+      r.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+  }
+  return c;
+};
+
+/** Chamadas gtag('event','conversion',...) registradas na página. */
+const conversions = (page) =>
+  page.evaluate(() =>
+    (window.dataLayer || [])
+      .filter((e) => e && typeof e === "object" && !Array.isArray(e) && e[0] === "event" && e[1] === "conversion")
+      .map((e) => e[2] && e[2].send_to)
+  );
+
 async function open(viewport, opts = {}) {
   const ctx = await browser.newContext({ viewport, ...opts });
   const page = await ctx.newPage();
@@ -127,6 +149,8 @@ for (const w of [360, 390, 768, 1024, 1440, 2560]) {
   await page.locator('header a[data-track-location="header"]').click();
   const dlg = page.locator("dialog.lead-dialog");
   ok("WhatsApp do cabeçalho abre o popup do veículo", await dlg.evaluate((d) => d.open));
+  ok("tag do Google Ads carregada no site", (await page.locator('script[src*="gtag/js?id=AW-"]').count()) === 1);
+  ok("abrir o popup NÃO conta como conversão", (await conversions(page)).length === 0);
   await dlg.getByLabel("Marca do veículo").selectOption("Fiat");
   await dlg.getByLabel("Modelo do veículo").selectOption("Argo");
   await dlg.getByLabel("Ano do veículo").selectOption("2021");
@@ -134,6 +158,14 @@ for (const w of [360, 390, 768, 1024, 1440, 2560]) {
   await dlg.getByRole("button", { name: /Conferir e continuar/ }).click();
   const leadMsg = new URL(await dlg.getByRole("link", { name: /Continuar no WhatsApp/ }).getAttribute("href")).searchParams.get("text");
   ok("mensagem do popup com o veículo", leadMsg.includes("Veículo: Fiat Argo") && leadMsg.includes("Ano: 2021") && leadMsg.includes("Combustível: Flex"));
+  // Ida ao WhatsApp = conversão "Contato" do Google Ads (a aba do WhatsApp é bloqueada no teste)
+  await page.context().route(/wa\.me|whatsapp\.com/, (r) => r.abort());
+  const waTab = page.context().waitForEvent("page").catch(() => null);
+  await dlg.getByRole("link", { name: /Continuar no WhatsApp/ }).click();
+  await (await waTab)?.close();
+  const conv = await conversions(page);
+  ok("WhatsApp enviado = 1 conversão 'Contato' no Google Ads", conv.length === 1 && conv[0] === "AW-18445788791/YYQ0CJ_B9csdEPfM0dtE", JSON.stringify(conv));
+  await page.waitForTimeout(1800); // o popup fecha sozinho após o envio
   await page.keyboard.press("Escape");
   await page.locator('#inicio a[data-lead-open="find"]').click();
   ok("'Encontrar minha bateria' abre o fluxo de identificação", (await dlg.locator("#lead-title").textContent()).includes("Encontre a bateria ideal"));

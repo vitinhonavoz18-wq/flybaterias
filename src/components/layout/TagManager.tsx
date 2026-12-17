@@ -22,6 +22,22 @@ export function GtmScript() {
   return <script dangerouslySetInnerHTML={{ __html: js }} />;
 }
 
+/**
+ * Tag do Google (gtag.js) para Google Ads, carregada direto no site.
+ * Respeita o Consent Mode v2 definido em ConsentDefaults (que roda antes).
+ */
+export function GoogleTagScript() {
+  if (!tracking.googleTagId) return null;
+  const id = tracking.googleTagId.replace(/[^A-Z0-9-]/gi, "");
+  const js = `gtag('js',new Date());gtag('config','${id}');`;
+  return (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
+      <script dangerouslySetInnerHTML={{ __html: js }} />
+    </>
+  );
+}
+
 export function GtmNoScript() {
   if (!tracking.gtmId) return null;
   const id = tracking.gtmId.replace(/[^A-Z0-9-]/gi, "");
