@@ -121,7 +121,9 @@ Se no futuro a conversão for criada também dentro do GTM, desligue uma das dua
 
 ## Publicação (produção)
 
-> ℹ️ **Conferido em 18/12/2026:** a versão no ar (Cloudflare, versão `f89798f3`) é idêntica ao branch `claude/site-novo-whatsapp` (commit `90015ef`), inclusive a campanha de Natal. O aviso antigo, de código publicado fora do GitHub, não se aplica mais a partir desse ponto. Antes de cada publicação, compare o texto da página no ar com o build (`out-campaigns/<id>/` ou `out/`).
+> ✅ **Código unificado (18/12/2026):** a branch **`main`** é a versão oficial do site e é idêntica ao que está no ar. Todo trabalho novo parte da `main` e volta para ela por pull request. Ao entrar na `main`, o site passa pelos testes e é publicado automaticamente.
+>
+> As branches `claude/*` antigas do site já estão todas contidas na `main`. A exceção é `claude/funny-hamilton-kck0k1`: ela guarda o projeto separado **FlyBaterias Parceiros** (pasta `parceiros/`, Worker próprio) e não foi unida à `main` de propósito. Unir essa branch publicaria o sistema de parceiros em produção.
 
 
 - **Site:** https://flybaterias.conectfly.com.br
