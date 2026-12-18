@@ -121,7 +121,7 @@ Se no futuro a conversão for criada também dentro do GTM, desligue uma das dua
 
 ## Publicação (produção)
 
-> ⚠️ **Atenção (08/12/2026):** a versão no ar foi gerada por outra sessão de trabalho (topo com foto de carros e bateria Moura M75LD em 3D) cujo código-fonte **ainda não está neste repositório**. A troca do WhatsApp e o padrão verde das CTAs foram aplicados sobre essa versão publicada. **Não publique a partir deste branch** até o código daquela sessão ser enviado ao GitHub e unificado, ou o topo novo será substituído pelo antigo.
+> ℹ️ **Conferido em 18/12/2026:** a versão no ar (Cloudflare, versão `f89798f3`) é idêntica ao branch `claude/site-novo-whatsapp` (commit `90015ef`), inclusive a campanha de Natal. O aviso antigo, de código publicado fora do GitHub, não se aplica mais a partir desse ponto. Antes de cada publicação, compare o texto da página no ar com o build (`out-campaigns/<id>/` ou `out/`).
 
 
 - **Site:** https://flybaterias.conectfly.com.br
